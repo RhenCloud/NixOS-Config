@@ -64,7 +64,8 @@
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPuthZJ1ELm9QFDDUWBfzdfRZk5JE9iHOLWjU+QQTQbE cardno:FFFE_E046F201"
   ];
 
-  zramSwap.enable = true;
+  # 小内存 VPS，zram 比例收紧；enable 由 _common/services 全局开启。
+  zramSwap.memoryPercent = 25;
 
   # 最小 server 不主动启用业务服务；后续服务应在此主机专属模块中加入。
   # server 公共聚合器默认开启 Cloudflare Tunnel；新主机暂不挂载 yc-hk-1 的 tunnel secret。

@@ -33,25 +33,40 @@ in
           pkgs.hyprland
         ];
 
-        config = {
-          hyprland = {
-            default = [
-              "hyprland"
+        config =
+          let
+            # elio 作为 FileChooser 优先后端，gtk 兜底；
+            # elio portal 元数据未安装的主机会自动 fallthrough，无副作用。
+            fileChooser = [
+              "elio"
               "gtk"
             ];
-            "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
+          in
+          {
+            hyprland = {
+              default = [
+                "hyprland"
+                "gtk"
+              ];
+              "org.freedesktop.impl.portal.FileChooser" = fileChooser;
+            };
+            niri = {
+              default = [
+                "gnome"
+                "gtk"
+              ];
+              "org.freedesktop.impl.portal.FileChooser" = fileChooser;
+              "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+              "org.freedesktop.impl.portal.ScreenCast" = [ "gnome" ];
+              "org.freedesktop.impl.portal.Screenshot" = [ "gnome" ];
+            };
+            mango = {
+              "org.freedesktop.impl.portal.FileChooser" = fileChooser;
+            };
+            common = {
+              "org.freedesktop.impl.portal.FileChooser" = fileChooser;
+            };
           };
-          niri = {
-            default = [
-              "gnome"
-              "gtk"
-            ];
-            "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
-            "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
-            "org.freedesktop.impl.portal.ScreenCast" = [ "gnome" ];
-            "org.freedesktop.impl.portal.Screenshot" = [ "gnome" ];
-          };
-        };
 
         xdgOpenUsePortal = true;
       };

@@ -87,6 +87,21 @@ window-rule {
     default-window-height { fixed 600; }
 }
 
+// elio XDG FileChooser：按 class 或标题匹配（取决于终端）
+window-rule {
+    match app-id=r"^io\.github\.elio_fm\.elio\.filechooser$"
+    open-floating true
+    default-column-width { proportion 0.6; }
+    default-window-height { proportion 0.7; }
+}
+
+window-rule {
+    match title=r"^elio File Chooser$"
+    open-floating true
+    default-column-width { proportion 0.6; }
+    default-window-height { proportion 0.7; }
+}
+
 window-rule {
     match app-id="io.github.waylyrics.Waylyrics"
     open-floating true

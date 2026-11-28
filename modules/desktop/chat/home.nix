@@ -87,12 +87,14 @@ in
         paths = [ wechat ];
         nativeBuildInputs = [ makeWrapper ];
         postBuild = ''
+          # 微信 4.x 必须强制 xcb（XWayland）：走原生 Wayland 时，
+          # input-method-v2 协议下候选窗由微信客户端自己绘制，完全无主题
+          # （白色内嵌窗，emoji 变豆腐块）；X11 模式下候选窗由 fcitx5 服务端
+          # 用 dracula 主题绘制，与其他应用一致。已实测验证（2026-11-28）。
           wrapProgram $out/bin/wechat \
-            --set XDG_SESSION_TYPE wayland \
-            --set NIXOS_OZONE_WL 1 \
-            --set ELECTRON_OZONE_PLATFORM_HINT wayland \
-            --set GTK_IM_MODULE fcitx \
+            --set QT_QPA_PLATFORM xcb \
             --set QT_IM_MODULE fcitx \
+            --set GTK_IM_MODULE fcitx \
             --set XMODIFIERS @im=fcitx \
             --set SDL_IM_MODULE fcitx \
             --set GLFW_IM_MODULE fcitx \

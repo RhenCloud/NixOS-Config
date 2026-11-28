@@ -7,11 +7,15 @@
 with lib;
 mkIf config.rhen.nixvim.enable {
   programs.nixvim = {
-    extraConfigLuaPre = ''
-      if vim.fn.has("nvim-0.11") == 1 then
-        vim.lsp.uri_from_bufnr = vim.uri_from_bufnr
-      end
-    '';
+    # 诊断呈现：lsp-lines 接管 virtual_lines（仅当前行显示，其余行看行首 sign）。
+    # virtual_text=false 已由 lsp-lines 模块自动设置，避免行内/行尾双重显示。
+    diagnostic.settings = {
+      virtual_lines = {
+        only_current_line = true;
+      };
+      severity_sort = true;
+      float.border = "rounded";
+    };
 
     plugins.treesitter = {
       enable = true;
@@ -97,14 +101,7 @@ mkIf config.rhen.nixvim.enable {
 
     plugins.lsp-lines.enable = true;
 
-    plugins.lsp-signature = {
-      enable = true;
-      settings = {
-        hint_enable = false;
-        max_width = 100;
-        handler_opts.border = "rounded";
-      };
-    };
+    # 签名帮助由 blink.cmp 内置 signature 提供，不再使用 lsp_signature.nvim
 
     plugins.conform-nvim = {
       enable = true;
@@ -136,7 +133,8 @@ mkIf config.rhen.nixvim.enable {
           "*" = [ "trim_whitespace" ];
         };
         format_on_save = {
-          lsp_fallback = true;
+          # 新版 conform 用 lsp_format（fallback 表示 LSP 格式化仅作兜底）
+          lsp_format = "fallback";
           timeout_ms = 1000;
         };
       };

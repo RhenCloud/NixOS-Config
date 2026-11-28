@@ -1,5 +1,7 @@
 keys:
-  - &admin CE243917D8877F3AFE5814335850468557847C77
+  # admin：RhenCloud 0B9DC02010032875（YubiKey FFFE F202）的加密子键。
+  # 已从 F201 卡 CE243917D8877F3AFE5814335850468557847C77 轮换，旧 key 完全移除。
+  - &admin F629685B8604C9B0CFAEB5067E99ED2010032875
   - &desktop age1m83y7m8yx53fdqd2ttm63ncv7nu0reweafufuhfdyc0e927f44fsxx97f0
   - &yc-hk-1 age1w8frmtg9vjfpy0fd2682c26emsj4jkkyzfzxvp9hfqr5s0utkfxq4q0qu6
   - &yc-hk-1-host age1h8wlkmqz9p4p5l9m69kzr2k8guqym7jt46j93egvum7fvmswy3tsu80agu

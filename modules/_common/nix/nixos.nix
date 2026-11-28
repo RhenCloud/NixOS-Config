@@ -105,13 +105,48 @@ in
 
     # 仅在本机实际运行 mihomo 时才让 nix-daemon 走本地代理，
     # 否则 127.0.0.1:7890 无监听会导致所有 substituter 下载失败。
+    # no_proxy 必须豁免：
+    # 1. 回环/内网——本机 attic cache-proxy（127.0.0.1:5496 等）不能走代理；
+    # 2. 所有 nix 下载源——实测 cache.nixos.org、*.cachix.org、国内镜像、
+    #    github.com 全部可直连，走 mihomo 反而超时频发（curl error 28）。
     systemd.services.nix-daemon.serviceConfig.Environment =
-      lib.optionals (config.rhen.services.mihomo.enable or false)
-        [
-          "http_proxy=http://127.0.0.1:7890"
-          "https_proxy=http://127.0.0.1:7890"
-          "all_proxy=http://127.0.0.1:7890"
+      let
+        noProxy = lib.concatStringsSep "," [
+          "localhost"
+          "127.0.0.0/8"
+          "::1"
+          "10.0.0.0/8"
+          "172.16.0.0/12"
+          "192.168.0.0/16"
+          # nix 官方与社区缓存
+          "cache.nixos.org"
+          ".cachix.org"
+          "channels.nixos.org"
+          "releases.nixos.org"
+          # 国内镜像
+          "mirrors.ustc.edu.cn"
+          "mirror.sjtu.edu.cn"
+          "mirrors.tuna.tsinghua.edu.cn"
+          # 自建缓存
+          "cache.rhen.cloud"
+          "attic.rhen.cloud"
+          # GitHub 生态（flake input、fetchFromGitHub、ghcr 等）
+          ".github.com"
+          "github.com"
+          ".githubusercontent.com"
+          ".githubassets.com"
+          ".github.dev"
+          ".gitlab.com"
+          ".gitcode.com"
         ];
+      in
+      lib.optionals (config.rhen.services.mihomo.enable or false) [
+        "http_proxy=http://127.0.0.1:7890"
+        "https_proxy=http://127.0.0.1:7890"
+        "all_proxy=http://127.0.0.1:7890"
+        "no_proxy=${noProxy}"
+        "NO_PROXY=${noProxy}"
+      ];
 
     nix.gc = {
       automatic = lib.mkDefault false;

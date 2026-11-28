@@ -32,10 +32,6 @@ let
       priority = 40;
     }
     {
-      url = "https://yazi.cachix.org/";
-      priority = 40;
-    }
-    {
       url = "https://mirrors.ustc.edu.cn/nix-channels/store/";
       priority = 45;
     }

@@ -28,7 +28,12 @@ in
     # 本地 DoH 解析器：系统 DNS 由它接管，避免 mihomo DNS 回环与明文投毒
     rhen.services.dnscryptProxy.enable = true;
 
-    zramSwap.enable = true;
+    # zstd 压缩算法相比默认 lzo-rle 压缩率更高，桌面/服务器通用；
+    # memoryPercent 默认 50%，小内存 VPS（hd-sg-1/yc-hk-1）靠主机配置覆盖。
+    zramSwap = {
+      enable = true;
+      algorithm = "zstd";
+    };
 
     hardware.gpgSmartcards.enable = true;
 
@@ -64,6 +69,8 @@ in
       '';
       printing.enable = true;
       udisks2.enable = true;
+      # 多核机器的硬件中断均衡，避免所有 IRQ 挤在 CPU0
+      irqbalance.enable = true;
       dbus = {
         enable = true;
         implementation = "dbus";

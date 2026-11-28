@@ -1,0 +1,6 @@
+{
+  "$schema": "https://pi-lens.dev/schema/pi-lens.json",
+  "ignore": [
+    "secrets/**"
+  ]
+}

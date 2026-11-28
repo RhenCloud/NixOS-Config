@@ -11,7 +11,7 @@
 ## 全局偏好
 
 - **语言**: 代码注释和用户交互字符串使用**中文（简体）**
-- **主题**: Dracula（starship 使用 Dracula 调色板，Stylix 系统级主题）
+- **主题**: Dracula（starship 使用 Dracula 调色板；GTK/Qt 主题为手写 Dracula（modules/desktop/theme））
 - **Shell**: 主 shell 为 fish
 - **代码风格**: 简洁，**不添加注释**，不输出不必要的解释，保持回复在 4 行以内
 - **表情符号**: **不使用**，除非用户明确要求

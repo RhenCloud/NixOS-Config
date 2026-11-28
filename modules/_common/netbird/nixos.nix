@@ -69,6 +69,17 @@ in
       description = "WireGuard 网卡名，长度不得超过 15 个字符。";
     };
 
+    setupKeyFile = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "/run/secrets/netbird-setup-key";
+      description = ''
+        NetBird Setup Key 文件路径。设置后启用自动登录：daemon 起来后
+        若状态为 NeedsLogin，用该文件中的 key 执行 netbird up 完成注册。
+        应由 sops 等机密管理提供，不要写入 nix store。
+      '';
+    };
+
     disableDNS = mkOption {
       type = types.bool;
       default = true;
@@ -100,6 +111,14 @@ in
         }
         // optionalAttrs cfg.disableDNS {
           DisableDNS = true;
+        };
+
+        # Setup Key 自动登录（nixpkgs netbird 模块原生支持，
+        # 经 systemd LoadCredential 传递，密钥不落盘）。
+        login = mkIf (cfg.setupKeyFile != null) {
+          enable = true;
+          setupKeyFile = cfg.setupKeyFile;
+          systemdDependencies = [ "sops-install-secrets.service" ];
         };
       };
     };

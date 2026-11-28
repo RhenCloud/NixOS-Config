@@ -24,12 +24,12 @@ in
       ];
     };
 
-    # programs.vscode = {
-    #   enable = true;
-    #   profiles.default.userSettings = {
-    #     "workbench.colorTheme" = "NoctaliaTheme";
-    #   };
-    # };
+    programs.vscode = {
+      enable = true;
+      #   profiles.default.userSettings = {
+      #     "workbench.colorTheme" = "NoctaliaTheme";
+      #   };
+    };
 
     # noctalia 社区模板只会渲染主题 JSON，扩展清单由这里补齐，使 VS Code 能识别该主题。
     # home.file.".vscode/extensions/noctalia.noctaliatheme-0.0.5/package.json".text = builtins.toJSON {

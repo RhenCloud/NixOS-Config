@@ -152,7 +152,8 @@ in
           format = "openpgp";
         };
         settings = {
-          gpg.program = "${pkgs.gnupg}/bin/gpg";
+          # 使用 2.5.x（含 ML-KEM 后量子加密）签名。
+          gpg.program = "${pkgs.gnupg25}/bin/gpg";
           # 仅对 github.com 覆盖凭据助手，改用 gh 的 token；其余 host 仍走 store。
           # 只读的 ~/.git-credentials 中旧 token 已失效，github 认证统一交给 gh。
           credential = {
@@ -171,7 +172,11 @@ in
           };
         };
       };
-      gpg.enable = true;
+      gpg = {
+        enable = true;
+        # 与 git 签名、gpg-agent 统一使用 2.5.x。
+        package = pkgs.gnupg25;
+      };
       ssh = {
         enable = true;
         enableDefaultConfig = false;

@@ -28,6 +28,10 @@ packages/<system>/<name>/default.nix   # 明确限定架构的推荐包布局
 overlays/<name>/default.nix            # 自动发现的 overlay
 secrets/                               # sops 加密密钥
 patches/                               # 本地补丁
+scripts/                               # 维护脚本（attic-push、hash 更新等）
+users/<user>/                          # 用户元数据（meta.nix + default.nix）
+profiles/<profile>.nix                 # 主机级模块 profile（meta.nix 的 profiles 字段选择）
+services/attic/                        # 非 NixOS 服务的部署资料（docker compose 等）
 ```
 
 ## Snowveil 约定
@@ -128,6 +132,10 @@ flake-schemas = {
 - `nixos-desktop`：desktop + dev，用户 `rhencloud`
 - `yc-hk-1`：server，用户 `rhencloud`、`wyf9`、`advan10`
 - `nixos-homeserver`：server，用户 `rhencloud`
+- `hd-sg-1`：server（BIOS 虚拟机，最小配置），`home.embed = false`
+- `iso`：安装镜像，无角色
+
+`meta.nix` 的 `profiles` 字段选择 `profiles/<name>.nix` 中的模块列表（如 `desktop`、`dev`、`server`），决定该主机加载哪些 dotpath 模块；`roles` 控制角色作用域目录的注入，两者互补：roles 选角色，profiles 做模块级精排。
 
 `yc-hk-1` 的 Home Manager profiles 通过 deploy-rs 独立部署。`hosts/yc-hk-1/meta.nix` 使用 `home.embed = false`，框架仍生成独立 `homeConfigurations`，但不向 NixOS 嵌入 Home Manager。
 
@@ -137,7 +145,7 @@ flake-schemas = {
 - 频道：`nixos-unstable`。
 - `stateVersion`：`26.11`。
 - 窗口管理器：Hyprland、Niri、Mango。
-- 主题：Stylix + Dracula。
+- 主题：Dracula（由 `modules/desktop/theme/` 手写实现 GTK/Qt/Kvantum/KDE 联动，未使用 Stylix）。
 - Nix 格式化：nixfmt-rfc-style（`nixfmt`）。
 - `modules/_common/externals/nixos.nix` 通过 `snowveil.homeManager.backupFileExtension = "backup"` 安全配置嵌入式 HM 备份策略。
 - `allowUnfree` 与 `permittedInsecurePackages` 由 `flake.nix` 的 `nixpkgs.config` 统一控制。

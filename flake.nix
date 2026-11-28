@@ -2,17 +2,7 @@
   description = "RhenCloud NixOS";
 
   nixConfig = {
-    # extra-substituters = [
-    #   # "s3://hi168-h5hv6zw90zf-sslnc1b0-s/nix-cache?endpoint=https://s3.hi168.com&region=auto"
-    #   "https://yazi.cachix.org"
-    # ];
-    # extra-trusted-substituters = [
-    #   # "s3://hi168-h5hv6zw90zf-sslnc1b0-s/nix-cache?endpoint=https://s3.hi168.com&region=auto"
-    #   "https://yazi.cachix.org"
-    # ];
     substituters = [
-      # "https://cache.rhen.cloud/public"
-      # "https://rhencloud.cachix.org"
       "https://hyprland.cachix.org"
       "https://nix-community.cachix.org"
       "https://cache.nixos.org"
@@ -23,8 +13,6 @@
       "https://mirror.sjtu.edu.cn/nix-channels/store"
     ];
     trusted-substituters = [
-      # "https://cache.rhen.cloud/public"
-      # "https://rhencloud.cachix.org"
       "https://hyprland.cachix.org"
       "https://nix-community.cachix.org"
       "https://cache.nixos.org"
@@ -41,8 +29,8 @@
       "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
       "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964="
       "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
+      # cache.nixos.org 的有效公钥只有这一个；曾有一条尾号 tVrp8 的重复条目是错的
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-      "cache.nixos.org-1:6NCHdD59X431o0gWypQtVrp8bzFM4q3kncrKNSStQ5s="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "yazi.cachix.org-1:Dcdz63NZ5HpCDB+C1i3W6S3Gx2JBHaVNYh5MmiEXZo4="
     ];
@@ -87,10 +75,6 @@
       url = "github:noctalia-dev/umbriel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # lucy = {
-    #   url = "github:RhenCloud/lucy";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
     piri = {
       url = "github:RhenCloud/piri";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -108,6 +92,11 @@
     };
     niri-shot = {
       url = "github:RhenCloud/niri-shot";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # 终端文件管理器，锁定到 v1.15.0 发布 tag；升级时改 tag 并 nix flake update elio
+    elio = {
+      url = "github:elio-fm/elio/v1.15.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mangowm = {
@@ -191,10 +180,6 @@
     };
 
     # ── 其它 flake 输入 ────────────────────────────────
-    # siiway-cli = {
-    #   url = "github:siiway/siiway-cli";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
     siiway-oc-plugin = {
       url = "github:SiiWay/VoidSwitch";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -258,17 +243,9 @@
     inputs:
     let
       systems = [ "x86_64-linux" ];
-      # myPkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
     in
     inputs.snowveil.lib.mkFlake {
       inherit inputs systems;
-
-      # nixpkgs.overlays = [
-      #   (final: prev: {
-      #     gcc = prev.gcc14;
-      #     gcc_latest = prev.gcc14;
-      #   })
-      # ];
 
       nixpkgs.config = {
         allowUnfree = true;
@@ -370,7 +347,6 @@
             "opencode-node-modules-hash"
             "portal-gtk"
             "waylyrics"
-            "wechat"
           ];
           nixosModules = [
             "_common.bluetooth"

@@ -30,7 +30,8 @@ in
 
   rhen.server.ssh.port = 22222;
 
-  zramSwap.enable = true;
+  # VPS 内存有限，zram 比例收紧；enable 由 _common/services 全局开启。
+  zramSwap.memoryPercent = 25;
 
   services.caddy = {
     enable = true;
@@ -158,6 +159,24 @@ in
       owner = "root";
       mode = "0400";
     };
+
+  # NetBird Setup Key：首次启动自动注册进自建网络。
+  sops.secrets."netbird-setup-key" =
+    snowveil.sops.secret {
+      source = "host";
+      host = "yc-hk-1";
+    }
+    // {
+      owner = "root";
+      mode = "0400";
+    };
+
+  # 接入自建 NetBird 网络（管理与桌面同一控制面）。
+  # 服务器无图形环境也不需要托盘；禁用 DNS 接管避免与本机解析冲突。
+  rhen.netbird = {
+    enable = true;
+    setupKeyFile = config.sops.secrets."netbird-setup-key".path;
+  };
 
   sops.secrets."caddy-nb-origin-cert" =
     snowveil.sops.secret {

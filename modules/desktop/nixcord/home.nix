@@ -32,7 +32,6 @@ let
     clearUrls.enable = true;
     copyEmojiMarkdown.enable = true;
     copyFileContents.enable = true;
-    copyStickerLinks.enable = true;
     copyUserUrls.enable = true;
     crashHandler.enable = true;
     customRpc = {
@@ -160,8 +159,6 @@ let
     showHiddenChannels = {
       enable = true;
       showMode = 0;
-      hideUnreads = true;
-      defaultAllowedUsersAndRolesDropdownState = true;
     };
     showHiddenThings = {
       enable = true;

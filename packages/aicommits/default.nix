@@ -26,7 +26,7 @@ stdenv.mkDerivation {
     pname = "aicommits-pnpm-deps";
     inherit version src;
     fetcherVersion = 4;
-    hash = "sha256-5WXLKMcI6MWM+pjXIIX1cmVluIsX0FUZnFNfvCW5rFY=";
+    hash = "sha256-0Qtr9Ga7CgoRYiMKdEk8UQLSEHA2MZ17xrUkZdY4+uU=";
   };
 
   nativeBuildInputs = [

@@ -31,7 +31,7 @@
     "hm-wallpapers".enable = true;
     fish.enable = true;
     ghostty.enable = false;
-    yazi.enable = true;
+    elio.enable = true;
     fastfetch.enable = true;
     herdr.enable = true;
     # TTT 快捷键为 dict 覆盖格式（{ 命令id = 按键 }），只覆盖列出的命令，

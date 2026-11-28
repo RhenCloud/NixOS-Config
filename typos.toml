@@ -1,0 +1,9 @@
+# typos 拼写检查的项目配置。
+# pi-lens 约定：项目自带 typos.toml/_typos.toml/.typos.toml 时完全以项目配置为准，
+# 因此这里只列真正需要忽略/特例的内容，pi-lens 不会额外合并默认白名单。
+
+[files]
+# sops 加密文件的密文是 base64 随机串，会被误判为拼写错误；这些文件本来也不该人工编辑。
+extend-exclude = [
+  "secrets/**",
+]

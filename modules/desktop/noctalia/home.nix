@@ -43,11 +43,10 @@ in
       enable_community_templates = true
       builtin_ids = [ "niri", "kitty", "foot", "gtk3", "gtk4", "helix" ]
       # community_ids 取 catalog 的「模板组 ID」（即组名），组内所有 template 会自动全部应用：
-      # 例如 yazi 组含 yazi + yazi-syntax；zen-browser 组含 zen_browser_chrome + zen_browser_content；
-      # vscode 组含 vscode_code。填写单个 template ID（如 yazi-syntax、vscode_code）无法匹配、会被跳过。
+      # 例如 zen-browser 组含 zen_browser_chrome + zen_browser_content；
+      # vscode 组含 vscode_code。填写单个 template ID（如 vscode_code）无法匹配、会被跳过。
       community_ids = [
         "bat",
-        "yazi",
         "opencode",
         "vscode",
         "prismlauncher",
