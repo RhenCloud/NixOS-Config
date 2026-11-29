@@ -5,17 +5,15 @@
 #
 # 只放「上游是稳定的 GitHub release/tag」的包。以下类型不要放进来：
 #   - packages/<x>/default.nix 里是 `inputs.<x>…`  → 版本由 flake.lock 带动
-#     （cloudkeytao、ttt、ttt-herdr-plugin、deploy-rs、jailed-pi）
+#     （cloudkeytao、ttt、deploy-rs、jailed-pi）
 #   - 源码在本仓库内（bt-iso-enable、herdr-tab-rename、sandbox）
 #
 # 加了参数的行会用该参数跑 nix-update，参数里的正则要加引号。
 
-# —— 全量实测通过（2026-11 一轮：7 升级 / 0 失败）——
+# —— 全量实测通过（2026-11 一轮：7 升级 / 0 失败；已剔除后续删除的包）——
 tokens
 herdr-plus
-herdr-sidebar
 herdr-reviewr
-herdr-spreader
 herdr-worktrunk
 aicommits
 
@@ -32,5 +30,4 @@ custom:update-wechat-hash.sh overlays/wechat/default.nix
 # mihomo-meta                       # 上游改动让编进二进制的 patch 失效，需 rebase patch
 # ant-browser                       # 资产改名：ant-browser-linux-amd64.zip -> AntBrowser-1.9.x-linux-amd64.tar.gz（要改 fetch 与 unpack）
 # cloakbrowser                      # 源站 cloakbrowser.dev 不是 nix-update 支持的 forge，拿不到 latest
-# herdr-mobile-relay                # 升级后构建失败（多产物/名称模板），待单独排查
 # zed-globalization                 # 上游无 release，资产名 zedg-zh-cn-linux-x86_64-v<ver> 无法推断

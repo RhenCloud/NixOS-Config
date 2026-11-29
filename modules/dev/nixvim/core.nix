@@ -35,6 +35,8 @@ in
         swapfile = false;
         backup = false;
         undofile = true;
+        # agent 在另一个 pane 修改文件后，切回 nvim 自动重载
+        autoread = true;
         splitbelow = true;
         splitright = true;
         completeopt = "menu,menuone,noselect";
@@ -154,6 +156,19 @@ in
                 vim.keymap.set("n", "q", "<cmd>close<CR>", { buffer = ev.buf, silent = true, desc = "关闭窗口" })
               end
             '';
+          };
+        }
+        {
+          # 跟随外部改动（pi / 其它 pane）：聚焦或空闲时检查文件时间戳
+          event = [
+            "FocusGained"
+            "BufEnter"
+            "CursorHold"
+            "CursorHoldI"
+          ];
+          pattern = [ "*" ];
+          callback = {
+            __raw = "function() if vim.fn.mode() ~= 'c' then vim.cmd('checktime') end end";
           };
         }
         {

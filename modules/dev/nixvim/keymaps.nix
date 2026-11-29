@@ -76,20 +76,18 @@ mkIf config.rhen.nixvim.enable {
     {
       mode = "n";
       key = "<leader>e";
-      action = "<cmd>Neotree toggle<CR>";
-      options.desc = "文件树开关 (neo-tree)";
+      action = {
+        __raw = "function() require('snacks').explorer() end";
+      };
+      options.desc = "文件浏览器 (snacks.explorer)";
     }
     {
       mode = "n";
       key = "<leader>ge";
-      action = "<cmd>Neotree toggle git_status<CR>";
-      options.desc = "文件树切到 Git 状态";
-    }
-    {
-      mode = "n";
-      key = "<leader>be";
-      action = "<cmd>Neotree toggle buffers<CR>";
-      options.desc = "文件树切到缓冲区";
+      action = {
+        __raw = "function() require('snacks').picker.git_status() end";
+      };
+      options.desc = "Git 状态文件列表";
     }
     {
       # 开关 edgy 边栏（全部钉住视图）
@@ -102,15 +100,11 @@ mkIf config.rhen.nixvim.enable {
     }
     {
       mode = "n";
-      key = "<leader>E";
-      action = "<cmd>Neotree focus<CR>";
-      options.desc = "聚焦文件树";
-    }
-    {
-      mode = "n";
       key = "<leader>fE";
-      action = "<cmd>Neotree reveal<CR>";
-      options.desc = "文件树中定位当前文件";
+      action = {
+        __raw = "function() require('snacks').explorer.reveal() end";
+      };
+      options.desc = "文件浏览器中定位当前文件";
     }
     # visual 粘贴不污染默认寄存器
     {
@@ -162,31 +156,9 @@ mkIf config.rhen.nixvim.enable {
       };
     }
 
-    # ── 窗口导航与调整 ────────────────────────────────────
-    {
-      mode = "n";
-      key = "<C-h>";
-      action = "<C-w>h";
-      options.desc = "左侧窗口";
-    }
-    {
-      mode = "n";
-      key = "<C-j>";
-      action = "<C-w>j";
-      options.desc = "下侧窗口";
-    }
-    {
-      mode = "n";
-      key = "<C-k>";
-      action = "<C-w>k";
-      options.desc = "上侧窗口";
-    }
-    {
-      mode = "n";
-      key = "<C-l>";
-      action = "<C-w>l";
-      options.desc = "右侧窗口";
-    }
+    # 窗口导航（<C-h/j/k/l>）定义在 ui.nix：走到边缘会自动转给 herdr 相邻 pane
+
+    # ── 窗口尺寸调整 ──────────────────────────────────────
     {
       mode = "n";
       key = "<C-Up>";
@@ -471,6 +443,19 @@ mkIf config.rhen.nixvim.enable {
       };
       options.desc = "which_key_ignore";
     }
+    # ── Markdown ────────────────────────────────────────
+    {
+      mode = "n";
+      key = "<leader>mp";
+      action = "<cmd>MarkdownPreviewToggle<CR>";
+      options.desc = "浏览器预览开关";
+    }
+    {
+      mode = "n";
+      key = "<leader>mr";
+      action = "<cmd>RenderMarkdown toggle<CR>";
+      options.desc = "编辑器内渲染开关";
+    }
     # ── snacks 其他模块 ──────────────────────────────────
     {
       mode = "n";
@@ -511,6 +496,14 @@ mkIf config.rhen.nixvim.enable {
         __raw = "function() require('snacks').zen.zoom() end";
       };
       options.desc = "窗口放大 (zoom)";
+    }
+    {
+      mode = "n";
+      key = "<leader>zp";
+      action = {
+        __raw = "function() require('ufo').peekFoldedLinesUnderCursor() end";
+      };
+      options.desc = "预览折叠内容";
     }
     # snacks.words：引用间跳转
     {
@@ -586,14 +579,6 @@ mkIf config.rhen.nixvim.enable {
       action = "<cmd>%bdelete|edit#|bdelete#<CR>";
       options.desc = "关闭其他 buffer";
     }
-    {
-      mode = "n";
-      key = "<leader>bb";
-      action = {
-        __raw = "function() MiniPick.builtin.buffers() end";
-      };
-      options.desc = "Buffer 列表 (mini.pick)";
-    }
 
     # ── snacks.picker 键位 ──────────────────────────────
     {
@@ -627,6 +612,14 @@ mkIf config.rhen.nixvim.enable {
         __raw = "function() require('snacks').picker.help() end";
       };
       options.desc = "帮助文档";
+    }
+    {
+      mode = "n";
+      key = "<leader>fc";
+      action = {
+        __raw = "function() require('snacks').picker.commands() end";
+      };
+      options.desc = "命令面板";
     }
     {
       mode = "n";

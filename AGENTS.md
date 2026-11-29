@@ -152,6 +152,28 @@ flake-schemas = {
 - `outputs.expected` 用于防止关键 hosts、homes、packages、apps 在重构中静默丢失。
 - `hardware-configuration.nix` 不要手动修改；使用 `nixos-generate-config` 重新生成。
 
+## pi 模型列表
+
+`~/.pi/agent/models.json` 是**运行时文件**，不再由 Nix 渲染：
+
+- 仓库里的 `modules/dev/pi/models.seed.json` 只是种子，激活时仅在目标缺失或仍是旧的只读软链时复制一次。
+- 模型列表用 `pi-models sync` 从各 provider 的 `<baseUrl>/models` 拉取后写入，改完在 pi 里重开 `/model` 即生效，无需重建系统。
+- `apiKey` 使用 `!cat $HOME/.config/sops-nix/secrets/<name>` 形式，密钥不进 Nix store，也不进 models.json 本体。
+- 能力元数据按「上游 `opencode_v2.capabilities` > models.dev > 现有条目」的优先级合并：中转站不返回能力信息时，会用 models.dev（缓存在 `~/.pi/agent/models.dev-cache.json`，24h）按归一化 id 补全 `reasoning` / `input` / `contextWindow` / `maxTokens`；三方都未知的裸 id 默认假设支持思考（图像/嵌入类 id 除外），保证能调思考等级。
+- 手工修正放在 `~/.pi/agent/models.overrides.json`，支持 `exclude` 通配排除和按 `provider/id` 覆盖字段，优先级高于所有自动来源。
+- 只想本次收录部分模型时用 `pi-models sync --pick`：打印带编号的上游清单，输入 `1 3 5-9` 勾选，`a` / `n` 全选全不选，回车跳过该 provider。选择**只影响本次**，不带 `--pick` 的 sync 会重新拉全量。
+- 非 OpenAI 兼容端点（如 `chibang-claude` 的 `anthropic-messages`）没有等价的 `/models` 接口，模型列表仍在种子文件里手工维护。
+
+常用命令：
+
+```bash
+pi-models diff            # 对比上游，只报告不写入
+pi-models sync            # 同步到 ~/.pi/agent/models.json
+pi-models sync --pick     # 交互勾选本次要同步的模型（只影响本次）
+pi-models list            # 查看当前配置
+pi-models export-seed     # 把当前配置回写为仓库种子文件
+```
+
 ## 外部模块与 overlays
 
 外部模块按目标拆分：

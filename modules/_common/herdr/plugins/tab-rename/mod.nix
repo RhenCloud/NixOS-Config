@@ -10,6 +10,7 @@
     package = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.herdr-tab-rename;
   };
 
+  # 只负责 PWD / ssh 的 tab 自动命名；agent 状态由 pi-herdr 接管
   xdg.configFile."fish/conf.d/94-herdr-tab-rename.fish".text = ''
     function __herdr_rename_tab_on_pwd --on-variable PWD
       set -q HERDR_ENV; or return
@@ -35,20 +36,6 @@
         herdr-tab-rename on-pwd
       end
       return $ssh_exit
-    end
-
-    function opencode --wraps="opencode"
-      if set -q HERDR_ENV
-        set -l proj (basename "$PWD")
-        test "$PWD" = "$HOME"; and set proj "~"
-        herdr-tab-rename opencode-before --project "$proj"
-        command opencode $argv
-        set -l oc_exit $status
-        herdr-tab-rename opencode-after --project "$proj" --exit-code $oc_exit
-        return $oc_exit
-      else
-        command opencode $argv
-      end
     end
 
     __herdr_rename_tab_on_pwd

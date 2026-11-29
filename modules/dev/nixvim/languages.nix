@@ -22,7 +22,14 @@ mkIf config.rhen.nixvim.enable {
       settings.highlight.enable = true;
       settings.indent.enable = true;
     };
-    plugins.treesitter-context.enable = true;
+    # 上下文头：限制行数，避免长函数吃掉半屏（<leader>uC 可随时开关）
+    plugins.treesitter-context = {
+      enable = true;
+      settings = {
+        max_lines = 3;
+        multiline_threshold = 20;
+      };
+    };
 
     plugins.lsp = {
       enable = true;

@@ -4,8 +4,12 @@ group = "SiiWay"
 working_dir = "~/Project/SiiWay/VoidSwitch"
 
 [[tabs]]
-name = "opencode"
-command = "opencode"
+name = "pi"
+command = "pi"
+
+[[tabs]]
+name = "edit"
+command = "edit"
 
 [[tabs]]
 name = "dev"
@@ -20,5 +24,5 @@ command = "cd ./backend && uv run voidswitch --reload"
 split = "right"
 
 [[tabs]]
-name = "yazi"
-command = "y"
+name = "elio"
+command = "elio"

@@ -46,7 +46,11 @@ in
         shellAliases = {
           tokei = "tokei --sort code";
           ff = "fastfetch";
-          vim = "nvim";
+          # 统一编辑器入口：edit 在 herdr 内按 workspace 共享 nvim 实例
+          vim = "edit";
+          vi = "edit";
+          v = "edit";
+          e = "elio";
           tree = "tree --gitignore -I '.git'";
           oc = "opencode --auto";
           opencode = "opencode --auto";

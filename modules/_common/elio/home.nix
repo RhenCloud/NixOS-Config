@@ -57,8 +57,9 @@ in
           ];
         };
 
-        # 打开方式定制：文本/代码/配置走 zed（GUI），图片走 gwenview；
-        # 其余类型仍由 gio/xdg-open 按 mimeapps 系统默认处理
+        # 文本/代码/配置统一走终端 nvim。这里写死 `edit` 而不是 `$EDITOR`：
+        # elio 由长期存活的 herdr server 启动，其环境里的 $EDITOR 可能是切换前
+        # 的旧值（如 vim/code），写死才能保证一定走 workspace 级共享实例。
         open.rules = [
           {
             type = [
@@ -66,7 +67,8 @@ in
               "code"
               "config"
             ];
-            command = "zed";
+            command = "edit";
+            terminal = true;
           }
           {
             type = "image";

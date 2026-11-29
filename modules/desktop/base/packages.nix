@@ -73,10 +73,12 @@ in
 
       splayer-next
 
+      kid3
+
       mission-center
       wayfreeze
 
-      emote-wrapped
+      # emote-wrapped
     ];
   };
 }

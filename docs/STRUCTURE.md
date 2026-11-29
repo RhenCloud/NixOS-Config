@@ -11,6 +11,8 @@
 | `AGENTS.md` | 仓库结构、Snowveil 约定、模块/主机/角色修改方式、secrets 规则、检查流程（**唯一权威**） |
 | `README.md` | 面向访客的项目介绍：桌面组件、镜像仓库、徽章 |
 | `docs/STRUCTURE.md` | 本文件：文档分工说明与历史迁移记录索引 |
+| `docs/nixvim.md` | nixvim（Neovim）使用手册：键位、插件、LSP、典型工作流 |
+| `docs/workflow-guide.md` | 工作流使用手册：kitty + herdr + pi + nvim + elio 的上手与场景配方 |
 | `docs/*-design.md` | 特定子系统的设计文档（anime-archive、nix-cache 等） |
 
 ## 修正记录

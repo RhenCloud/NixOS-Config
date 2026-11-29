@@ -301,11 +301,10 @@
             "bt-iso-enable"
             "cloakbrowser"
             "deploy-rs"
-            "herdr-mobile-relay"
+            "edit"
+            "herdr-helpers"
             "herdr-plus"
             "herdr-reviewr"
-            "herdr-sidebar"
-            "herdr-spreader"
             "herdr-tab-rename"
             "herdr-window-title-sync"
             "herdr-worktrunk"
@@ -314,10 +313,10 @@
             "mihomo-meta"
             "opencode-zh-cn"
             "cloudkeytao"
+            "pi-models"
             "sandbox"
             "tokens"
             "ttt"
-            "ttt-herdr-plugin"
             "zed-globalization"
           ];
           apps = [
@@ -332,6 +331,7 @@
             "deadnix"
             "deploy-nodes-schema"
             "formatting"
+            "pi-models"
             "secrets"
             "statix"
           ];

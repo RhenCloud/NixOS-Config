@@ -8,8 +8,12 @@ name = "musicfox"
 command = "musicfox"
 
 [[tabs]]
-name = "opencode"
-command = "opencode"
+name = "pi"
+command = "pi"
 
 [[tabs]]
-name = "nixos"
+name = "edit"
+command = "edit"
+
+[[tabs]]
+name = "shell"

@@ -4,8 +4,15 @@ group = "TransHelper"
 working_dir = "~/Project/TransHelper/Trans-Search/"
 
 [[tabs]]
-name = "opencode"
-command = "opencode"
+name = "pi"
+command = "pi"
+
+[[tabs]]
+name = "edit"
+command = "edit"
+
+[[tabs]]
+name = "dev"
 
 [[tabs.panes]]
 label = "frontend"
@@ -17,5 +24,5 @@ command = "cd ./backend-cf && bun run dev"
 split = "right"
 
 [[tabs]]
-name = "yazi"
-command = "y"
+name = "elio"
+command = "elio"

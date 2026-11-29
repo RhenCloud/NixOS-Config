@@ -9,6 +9,19 @@ mkIf config.rhen.nixvim.enable {
 
   home.packages = with pkgs; [ neovide ];
 
+  # Neovide 自己就是像素级平滑滚动（scroll_animate_position）。
+  # 若再叠一层 snacks.scroll，滚动会被拉长成两段动画，观感发黏。
+  # 用 VimEnter 而不是启动时判断：neovide 在 UI attach 之后才设置 g:neovide。
+  programs.nixvim.extraConfigLua = ''
+    vim.api.nvim_create_autocmd("VimEnter", {
+      callback = function()
+        if vim.g.neovide then
+          Snacks.scroll.disable()
+        end
+      end,
+    })
+  '';
+
   xdg.configFile."neovide/config.toml".text = ''
     font = { size = 14.0, normal = ["Maple Mono NF CN", "Noto Sans Mono CJK SC", "monospace"], features = { Onum = [] } }
     padding_top = 15
@@ -21,8 +34,7 @@ mkIf config.rhen.nixvim.enable {
     transparency = 0.92
     blur = true
     # 必须关闭：edgy 重排边框布局时会短时间内多次改变窗口几何
-    # （neo-tree 先以全宽浮窗创建，再被 edgy 转成 32 列分屏；启动阶段
-    # 同一 FileType/BufWinEnter/WinResized 事件会触发多轮 Layout.layout）。
+    # （右侧大纲 / 底部诊断面板在启动阶段会触发多轮 Layout.layout）。
     # 终端里这些中间态不可见，但 Neovide 会把每一轮都当作一次窗口动画
     # 播放，表现为侧边栏反复滑出滑入 / 来回开合切换。
     animated_windows = false

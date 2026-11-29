@@ -144,6 +144,30 @@ mkIf cfg.enable {
         scratch.enabled = true;
         # zen 专注模式 / zoom 窗口放大
         zen.enabled = true;
+        # 平滑滚动：默认关闭，这里显式开启（<leader>uS 可随时切换）
+        # 终端只能按整行插值（不像 Neovide 能做像素级），所以策略是
+        # 「帧多、总时长短」：120ms 内走完约 40 帧，接近 Neovide 的
+        # scroll_animation_length=0.15；拖长反而显得卡。
+        # 长按翻页走更快的 repeat 参数，否则 30 行会拖成慢动作。
+        # Neovide 下由 neovide.nix 关掉（它自己就是像素级平滑滚动）。
+        scroll = {
+          enabled = true;
+          animate = {
+            duration = {
+              step = 3;
+              total = 120;
+            };
+            easing = "outCubic";
+          };
+          animate_repeat = {
+            delay = 80;
+            duration = {
+              step = 3;
+              total = 60;
+            };
+            easing = "linear";
+          };
+        };
         # ── picker：全面替代 telescope ──
         # ui_select=true 时 vim.ui.select 自动走 picker（yanky/代码操作等受益），
         # 因此不再需要 telescope-ui-select
@@ -159,6 +183,12 @@ mkIf cfg.enable {
             position = "bottom";
             height = 0.35;
           };
+        };
+        # 文件浏览器：picker 化的树，替代 neo-tree（<leader>e / <leader>fE）
+        # 默认 sidebar 布局、follow_file，自带 git status / 诊断标记
+        explorer = {
+          enabled = true;
+          replace_netrw = true;
         };
         # dashboard 启动页
         dashboard = {
@@ -243,6 +273,10 @@ mkIf cfg.enable {
           {
             __unkeyed-1 = "<leader>q";
             group = "会话 / Session";
+          }
+          {
+            __unkeyed-1 = "<leader>m";
+            group = "Markdown";
           }
           {
             __unkeyed-1 = "<leader>u";
@@ -336,7 +370,6 @@ mkIf cfg.enable {
             update_n_lines = "gsn";
           };
         };
-        pick = { };
         tabline = { };
       };
     };
@@ -351,7 +384,77 @@ mkIf cfg.enable {
 
     plugins.nvim-autopairs.enable = true;
 
-    plugins.render-markdown.enable = true;
+    # Markdown 编辑器内渲染（conceal 型预览：看到的即排版，光标行仍是源码）
+    plugins.render-markdown = {
+      enable = true;
+      settings = {
+        debounce = 100;
+        heading = {
+          sign = false;
+          width = "full";
+          position = "inline";
+          border = true;
+          border_virtual = true;
+          icons = [
+            "󰲡 "
+            "󰲣 "
+            "󰲥 "
+            "󰲧 "
+            "󰲩 "
+            "󰲫 "
+          ];
+        };
+        bullet = {
+          icons = [
+            "● "
+            "○ "
+            "◆ "
+          ];
+          right_pad = 1;
+        };
+        checkbox = {
+          right_pad = 1;
+          unchecked.icon = "󰄱 ";
+          checked.icon = "󰱒 ";
+        };
+        code = {
+          sign = false;
+          width = "full";
+          right_pad = 1;
+          border = "thin";
+          language_pad = 1;
+        };
+        dash = {
+          width = "full";
+          icon = "─";
+        };
+        pipe_table = {
+          preset = "round";
+          cell = "padded";
+          padding = 1;
+        };
+        quote.icon = "▋";
+        sign.enabled = false;
+      };
+    };
+
+    # Markdown 浏览器预览：看真实排版（宽表格 / Mermaid / 图片 / 打印）
+    # 与上面的编辑器内渲染是互补关系：编辑用 render-markdown，验收用浏览器。
+    plugins.markdown-preview = {
+      enable = true;
+      settings = {
+        auto_start = 0;
+        auto_close = 1;
+        echo_preview_url = 1;
+        theme = "dark";
+        page_title = "$file";
+        preview_options = {
+          hide_yaml_meta = 1;
+          disable_filename = 1;
+        };
+        markdown_css = "${config.home.homeDirectory}/.config/markdown-preview/dracula.css";
+      };
+    };
 
     plugins.comment.enable = true;
 
@@ -364,95 +467,24 @@ mkIf cfg.enable {
 
     plugins.colorizer.enable = true;
 
-    # neo-tree 常驻文件树（VSCode 风格侧边栏，替代 Oil）
-    plugins.neo-tree = {
+    # 嵌套括号着色：Nix / TS / Rust 的深层括号在单色下难扫，
+    # treesitter 驱动，与现有高亮体系同源（大文件由 snacks.bigfile 保护）
+    plugins.rainbow-delimiters = {
       enable = true;
-      settings = {
-        # 必须与 edgy 保持 false：edgy 重排窗口时会短暂 close 临时窗口，
-        # neo-tree 的 WinClosed autocmd 一旦误判自己是 last window 就会
-        # schedule(q!) 直接退出 nvim（表现为反复点击展开后闪退）
-        close_if_last_window = false;
-        # 防止在 edgy 面板 / 终端 / trouble 窗口里打开文件
-        open_files_do_not_replace_types = [
-          "terminal"
-          "trouble"
-          "qf"
-          "edgy"
-        ];
-        # 启用 git_status / buffers 源 + 顶部 source selector 标签栏
-        # （VSCode 侧栏的 文件/Git 切换；大纲由右侧 trouble 负责）
-        sources = [
-          "filesystem"
-          "git_status"
-          "buffers"
-        ];
-        source_selector = {
-          winbar = true;
-          statusline = false;
-          sources = [
-            {
-              source = "filesystem";
-              display_name = " 文件";
-            }
-            {
-              source = "git_status";
-              display_name = " Git";
-            }
-            {
-              source = "buffers";
-              display_name = " 缓冲";
-            }
-          ];
-        };
-        git_status = {
-          window.position = "left";
-        };
-        filesystem = {
-          # 接管 netrw，nvim <dir> 直接开树
-          hijack_netrw_behavior = "open_default";
-          # follow_current_file 必须关：它在 BufEnter 时把未登记为
-          # explicitly_opened 的目录全部折叠（手动展开不属于登记范围），
-          # 表现为「点击展开后马上折叠」。定位当前文件改用 <leader>fE
-          # （Neotree reveal）手动触发。
-          follow_current_file.enabled = false;
-          use_libuv_file_watcher = true;
-          filtered_items.visible = false;
-        };
-        window = {
-          width = 32;
-          position = "left";
-          # neo-tree 默认把 <space> 映射为 toggle_node，会遮蔽 leader
-          # （在文件树里按 <leader>ff 等会卡住/失效）；展开改用 <CR> / 双击
-          mappings = {
-            "<space>" = "none";
-          };
-        };
-      };
+      settings.strategy.default = "global";
     };
 
-    # ── edgy.nvim：VSCode 式固定边框布局 ─────────────────
-    # 左 neo-tree、右大纲（trouble symbols）+ dap-ui scopes、
-    # 下 trouble 诊断 + snacks 终端 + qf + dap console、
-    # 边缘窗口不支持鼠标拖拽调宽（winfixwidth），用 <C-w></> 键位调
+    # 文件树已由 snacks.explorer 提供（neo-tree 已移除，
+    # 连带去掉 edgy 左栏与 close_if_last_window / follow_current_file 等 workaround）
+
+    # ── edgy.nvim：固定边框布局 ─────────────────────────
+    # 右大纲（trouble symbols）+ dap-ui scopes、
+    # 下 trouble 诊断 + qf + dap console。
+    # 文件浏览器改由 snacks.explorer 提供（模态侧栏，无需固定边框）；
+    # 终端回到普通底部分割，不再钉进 edgy。
     plugins.edgy = {
       enable = true;
       settings = {
-        # 架构说明：neo-tree 采用【单窗口 + source selector 切源】而不是
-        # LazyVim 的【每源一个 pinned 窗口】。原因：source selector 是在同一窗口内
-        # 替换源，若 edgy 按源分开 pinned，切源后 edgy 的过滤器会把窗口认错，
-        # 触发无限重排/闪跳（展开即折叠、反复后退出的症状来源之一）。
-        left = [
-          {
-            title = "文件浏览器";
-            ft = "neo-tree";
-            # 任何源的 neo-tree 都匹配这一个视图
-            wo = {
-              # 不让 edgy 覆盖 winbar，保留 neo-tree 的 source selector 标签栏
-              winbar = false;
-            };
-            size.width = 32;
-          }
-        ];
         right = [
           {
             title = "符号大纲";
@@ -498,19 +530,6 @@ mkIf cfg.enable {
             '';
           }
           {
-            title = "终端";
-            ft = "snacks_terminal";
-            size.height = 0.35;
-            filter.__raw = ''
-              function(buf, win)
-                return vim.w[win].snacks_win
-                  and vim.w[win].snacks_win.position == "bottom"
-                  and vim.w[win].snacks_win.relative == "editor"
-                  and not vim.w[win].trouble_preview
-              end
-            '';
-          }
-          {
             ft = "qf";
             title = "QuickFix";
           }
@@ -534,7 +553,6 @@ mkIf cfg.enable {
         ];
         animate.enabled = false;
         options = {
-          left.size = 32;
           right.size = 34;
           bottom.size = 10;
         };

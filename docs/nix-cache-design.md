@@ -476,7 +476,7 @@ git -C "$WS" rev-parse --verify HEAD >/dev/null
    }
    ```
 
-   已模板化：`tokens`、`opencode-zh-cn`、`ant-browser`（fetchurl URL）、`herdr-plus`（`rev` + ldflags）、`herdr-spreader`（`rev`）。
+   已模板化：`tokens`、`opencode-zh-cn`、`ant-browser`（fetchurl URL）、`herdr-plus`（`rev` + ldflags）。
 
 2. **脚本兜底守卫**（9.4 已实现）：升级后若旧版本字符串仍残留在文件里 → 判定升级不完整，回滚该包并报 `FAIL`。
 
@@ -493,12 +493,10 @@ git -C "$WS" rev-parse --verify HEAD >/dev/null
 # 包名:额外的 nix-update 参数（可留空）
 tokens
 herdr-plus
-herdr-sidebar
 herdr-reviewr --use-github-releases
 im-emoji-picker --version=branch
 mihomo-meta --version=branch --version-regex '.*-(unstable-\d{4}-\d{2}-\d{2})'
 aicommits
-herdr-spreader
 herdr-window-title-sync
 herdr-worktrunk
 ```
@@ -657,8 +655,6 @@ jobs:
 | --- | --- | --- |
 | `tokens` | ✅ `27.1.1 → 27.2.1`，且第二次跑 SAME（已最新） | 全自动 |
 | `herdr-plus` | ✅ `0.1.16 → 0.1.24`（模板化 `rev`/ldflags 后） | 全自动 |
-| `herdr-spreader` | ✅ `0.2.0 → 0.4.0`（模板化 `rev` 后） | 全自动 |
-| `herdr-sidebar` | ✅ `0.7.0 → 0.16.0` | 全自动 |
 | `herdr-reviewr` | ✅ `0.33.0 → 0.52.2` | 全自动 |
 | `herdr-worktrunk` | ✅ `0.1.0 → 0.7.0` | 全自动 |
 | `aicommits` | ✅ `4.1.1 → 5.0.1`（pnpm deps hash 也更新） | 全自动 |
@@ -668,16 +664,18 @@ jobs:
 | `mihomo-meta` | ❌ 上游改动让编进二进制的 patch 失效（3 hunk 掉 1） | 需人工 rebase patch |
 | `ant-browser` | ❌ 资产改名：`ant-browser-linux-amd64.zip` → `AntBrowser-1.9.x-linux-amd64.tar.gz` | 需人工改 fetch/unpack |
 | `cloakbrowser` | ❌ 源站 `cloakbrowser.dev` 不是 nix-update 支持的 forge | 需 `--version` 手工或换成 GitHub 源 |
-| `herdr-mobile-relay` | ❌ 升版本后构建失败（多产物/名称模板） | 待单独排查 |
 | `zed-globalization` | ❌ 上游无 release（`releases/latest` 空），资产名无法推断 | 半自动/手工 |
 | `cloudkeytao` | ❌ 直接引用 `inputs.cloudkeytao` | 由 lock 更新覆盖 |
-| `ttt` / `ttt-herdr-plugin` | ❌ 引用 `inputs.ttt` | 由 lock 更新覆盖 |
+| `ttt` | ❌ 引用 `inputs.ttt` | 由 lock 更新覆盖 |
 | `deploy-rs` / `jailed-pi` | ❌ 引用 flake input | 由 lock 更新覆盖 |
 | `bt-iso-enable` / `herdr-tab-rename` / `sandbox` | 本地源码（`Cargo.toml`/`src`/`Makefile`） | 手工 |
 
 结论：**9 个包已实测全自动**（含 2 个 `--version=branch`），白名单就取这 9 个；
 失败的 6 个都附带明确原因写进 `.github/auto-update-packages.txt` 的注释区，
 需要时人工处理后再取消注释，避免每轮 CI 白跑。
+
+> 2026-11 清理：`herdr-spreader`、`herdr-sidebar`、`herdr-mobile-relay`、`ttt-herdr-plugin`
+> 已从仓库移除，上表相关行同步删除；白名单现为 5 个全自动包 + 2 个分支包。
 
 ---
 
@@ -774,6 +772,6 @@ scripts/
 
 仍待确认：
 
-1. **白名单**：先开 §9.5 那 10 个，还是只开实测过的 4 个（`tokens`、`herdr-plus`、`herdr-sidebar`、`aicommits`）？
+1. **白名单**：先开 §9.5 那 7 个，还是只开实测过的 4 个（`tokens`、`herdr-plus`、`herdr-reviewr`、`aicommits`）？
 2. **首轮实施顺序**：先落地 `services/attic/`（P1–P4），还是先把 `auto-update.yml` 跑起来（构建结果先推现有 Cachix，等 Attic 上线再换 push 目标）？
 3. 是否单独一次提交清理 `hosts/hd-sg-1/` 与 `deploy` 里的死节点？

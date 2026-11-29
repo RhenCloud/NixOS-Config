@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   snowveil,
   ...
 }:
@@ -27,6 +28,7 @@ in
   config = mkIf cfg.enable {
     home.packages = with pkgs; [
       pi-coding-agent
+      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.pi-models
       rtk
       bubblewrap
       socat
@@ -44,133 +46,17 @@ in
 
     home.file.".pi/agent/APPEND_SYSTEM.md".source = ./APPEND_SYSTEM.md;
 
-    sops.templates."pi/models.json" = {
-      mode = "0400";
-      content = ''
-        {
-          "providers": {
-            "voidswitch": {
-              "baseUrl": "https://voidswitch.mfawa.top/v1",
-              "api": "openai-completions",
-              "apiKey": "${config.sops.placeholder."opencode-voidswitch-api-key"}",
-              "headers": { "User-Agent": "pi/${pkgs.pi-coding-agent.version}" },
-              "models": [
-                { "id": "deepseek-v4-pro", "name": "DeepSeek V4 Pro", "reasoning": true },
-                { "id": "deepseek-v4-flash-0731", "name": "DeepSeek V4 Flash 0731", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "deepseek-v4-flash", "name": "DeepSeek V4 Flash", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "deepseek-v4.1-flash", "name": "DeepSeek V4.1 Flash", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "codex/gpt-5.6-sol", "name": "GPT 5.6 Sol", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "codex/gpt-5.6-terra", "name": "GPT 5.6 Terra", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "codex/gpt-5.6-luna", "name": "GPT 5.6 Luna", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "codex/gpt-6-astra", "name": "GPT 6 Astra", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "glm-4.7-flash-cf", "name": "GLM 4.7 Flash CF", "input": [ "text", "image" ] },
-                { "id": "codex-gpt-5.5", "name": "Codex GPT-5.5", "input": [ "text", "image" ] },
-                { "id": "gpt-5.5", "name": "GPT-5.5", "input": [ "text", "image" ] },
-                { "id": "gpt-5.6-luna", "name": "GPT-5.6 Luna", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "grok-4.3-beta", "name": "Grok 4.3 Beta", "input": [ "text", "image" ] },
-                { "id": "doghubx-gpt-5.5", "name": "DogHubX GPT-5.5", "input": [ "text", "image" ] },
-                { "id": "murasame-vip/gemini-3.8-flash-high", "name": "Gemini 3.8 Flash High", "input": [ "text", "image" ] },
-                { "id": "oc-zen/mimo-v2.5-free", "name": "MiMo v2.5 Free", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "oc-zen/mimo-v2.6-flash-free", "name": "MiMo v2.6 Flash Free", "reasoning": true, "input": [ "text", "image" ] }
-              ]
-            },
-            "chibang-cn": {
-              "baseUrl": "https://ai-api.transcircle.org/v1",
-              "api": "openai-completions",
-              "apiKey": "${config.sops.placeholder."chibang-cn-api-key"}",
-              "models": [
-                { "id": "devin/claude-opus-5-5", "name": "Devin Claude Opus 5.5", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "swe-2-1", "name": "SWE 2.1", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "glm-5.3-flash", "name": "GLM 5.3 Flash", "input": [ "text", "image" ] },
-                { "id": "deepseek-v4.1-flash-1017", "name": "DeepSeek V4.1 Flash 1017", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "deepseek-v4.1-flash", "name": "DeepSeek V4.1 Flash", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "minimax-m3", "name": "MiniMax M3", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "qwen3.7-plus", "name": "Qwen 3.7 Plus", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "deepseek-v4-pro", "name": "DeepSeek V4 Pro", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "glm-5.3", "name": "GLM 5.3", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "qwen3.8-max", "name": "Qwen 3.8 Max", "reasoning": true, "input": [ "text", "image" ] }
-              ]
-            },
-            "chibang-codex": {
-              "baseUrl": "https://chatapi.transmtf.com/v1",
-              "api": "openai-completions",
-              "apiKey": "${config.sops.placeholder."chibang-codex-api-key"}",
-              "models": [
-                { "id": "gpt-5.3-codex", "name": "GPT-5.3 Codex", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "gpt-5.3-codex-spark", "name": "GPT-5.3 Codex Spark", "input": [ "text", "image" ] },
-                { "id": "gpt-5.4", "name": "GPT-5.4", "input": [ "text", "image" ] },
-                { "id": "gpt-5.4-mini", "name": "GPT-5.4 Mini", "input": [ "text", "image" ] },
-                { "id": "gpt-5.2", "name": "GPT-5.2", "input": [ "text", "image" ] },
-                { "id": "gpt-5.5", "name": "GPT-5.5", "input": [ "text", "image" ] },
-                { "id": "gpt-5.6-sol", "name": "GPT-5.6 Sol", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "gpt-5.6-luna", "name": "GPT-5.6 Luna", "reasoning": true, "input": [ "text", "image" ] },
-                { "id": "gpt-5.6-terra", "name": "GPT-5.6 Terra", "reasoning": true, "input": [ "text", "image" ] }
-              ]
-            },
-            "chibang-claude": {
-              "baseUrl": "https://chatapi.transmtf.com",
-              "api": "anthropic-messages",
-              "apiKey": "${config.sops.placeholder."chibang-claude-api-key"}",
-              "models": [
-                {
-                  "id": "claude-opus-4-8",
-                  "name": "Claude Opus 4.8",
-                  "reasoning": true,
-                  "input": [ "text", "image" ],
-                  "promptCache": { "short": 300, "long": 3600 }
-                },
-                {
-                  "id": "claude-opus-4-7",
-                  "name": "Claude Opus 4.7",
-                  "reasoning": true,
-                  "input": [ "text", "image" ],
-                  "promptCache": { "short": 300, "long": 3600 }
-                },
-                {
-                  "id": "claude-opus-4-6",
-                  "name": "Claude Opus 4.6",
-                  "reasoning": true,
-                  "input": [ "text", "image" ],
-                  "promptCache": { "short": 300, "long": 3600 }
-                },
-                {
-                  "id": "claude-opus-5-5",
-                  "name": "Claude Opus 5.5",
-                  "reasoning": true,
-                  "input": [ "text", "image" ],
-                  "promptCache": { "short": 300, "long": 3600 }
-                },
-                {
-                  "id": "claude-sonnet-5",
-                  "name": "Claude Sonnet 5",
-                  "reasoning": true,
-                  "input": [ "text", "image" ],
-                  "promptCache": { "short": 300, "long": 3600 }
-                },
-                {
-                  "id": "claude-sonnet-4-6",
-                  "name": "Claude Sonnet 4.6",
-                  "input": [ "text", "image" ],
-                  "promptCache": { "short": 300, "long": 3600 }
-                },
-                {
-                  "id": "claude-sonnet-4-5-20250929",
-                  "name": "Claude Sonnet 4.5",
-                  "input": [ "text", "image" ],
-                  "promptCache": { "short": 300, "long": 3600 }
-                },
-                {
-                  "id": "claude-haiku-4-5-20251001",
-                  "name": "Claude Haiku 4.5",
-                  "input": [ "text", "image" ],
-                  "promptCache": { "short": 300, "long": 3600 }
-                }
-              ]
-            }
-          }
-        }
-      '';
-    };
+    # models.json 是运行时文件：模型列表由 pi-models 从各 provider 的 /v1/models
+    # 同步，Nix 只在文件不存在（或仍是旧的只读软链）时播种，不覆盖运行时改动。
+    home.activation.piModels = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      target="$HOME/.pi/agent/models.json"
+      if [ -L "$target" ] || [ ! -e "$target" ]; then
+        run rm -f "$target"
+        run mkdir -p "$(dirname "$target")"
+        run cp -f ${./models.seed.json} "$target"
+        run chmod u+w "$target"
+      fi
+    '';
 
     sops.templates."pi/mcp-adapter.json" = {
       mode = "0400";
@@ -223,10 +109,6 @@ in
         };
       };
     };
-
-    home.file.".pi/agent/models.json".source =
-      config.lib.file.mkOutOfStoreSymlink
-        config.sops.templates."pi/models.json".path;
 
     home.file.".pi/agent/mcp-adapter.json".source =
       config.lib.file.mkOutOfStoreSymlink
@@ -345,9 +227,9 @@ in
         "-builtin:mcp"
       ];
       modelThinkingLevels = {
-        "voidswitch/deepseek-v4-flash" = "low";
         "voidswitch/glm-4.7-flash-cf" = "low";
-        "voidswitch/cc/claude-haiku-4-5" = "low";
+        "voidswitch/grok-code-fast-1" = "low";
+        "voidswitch/oc-zen/mimo-v2.6-flash-free" = "low";
         "chibang-codex/gpt-5.4-mini" = "low";
         "chibang-claude/claude-haiku-4-5-20251001" = "low";
       };

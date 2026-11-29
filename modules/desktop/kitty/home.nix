@@ -28,6 +28,10 @@ in
         cursor_trail_decay = "0.1 0.4";
         background = "#282a36";
         foreground = "#f8f8f2";
+
+        # 平滑滚动
+        pixel_scroll = "yes";
+        momentum_scroll = 0.96;
       };
 
       # 注意：HM 原样透传键名（生成 "map <key> <action>"），组合键内部不能带空格：

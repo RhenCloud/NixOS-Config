@@ -37,7 +37,7 @@ in
     enable = true;
     package = pkgs.caddy.withPlugins {
       plugins = [ "github.com/caddy-dns/cloudflare@v0.2.4" ];
-      hash = "sha256-QSiwKqKvSxhksWBF4/MlBOpyXba5xOQ2sRwA0R7399E=";
+      hash = "sha256-rpvV/CHi6aqTqJbMtoSDuOUIENkhOdXwbOiXtOkJEmw=";
     };
     environmentFile = config.sops.templates."caddy-env".path;
     # 注意：`trusted_proxies static { ranges ... }` 的块写法在 caddy 2.11 里会被静默忽略

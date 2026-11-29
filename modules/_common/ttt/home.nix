@@ -23,7 +23,11 @@ let
 in
 {
   options.rhen.ttt = {
-    enable = mkEnableOption "TTT editor";
+    enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "启用 TTT editor";
+    };
 
     settings = mkOption {
       type = types.attrs;

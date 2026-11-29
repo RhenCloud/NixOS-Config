@@ -18,7 +18,7 @@
 2. [界面布局](#界面布局)
 3. [VSCode 用户速查表](#vscode-用户速查表)
 4. [基础编辑](#基础编辑)
-5. [文件树（neo-tree）](#文件树neo-tree)
+5. [文件浏览器（Snacks explorer）](#文件浏览器snacks-explorer)
 6. [搜索与跳转（snacks.picker）](#搜索与跳转snackspicker)
 7. [窗口内移动（flash）](#窗口内移动flash)
 8. [补全与 snippet](#补全与-snippet)
@@ -59,7 +59,7 @@ nix run .#switch -- nixos-desktop   # 正式切换
 
 1. 在项目根目录运行 `nvim`（不带文件），进入 **dashboard 启动页**。
 2. 按 `f` 找文件，或 `s` 恢复这个目录上次的会话。
-3. `<leader>e` 打开左侧文件树，`<leader>fk` 浏览全部键位。
+3. `<leader>e` 打开文件浏览器，`<leader>fk` 浏览全部键位。
 4. 打开代码文件后，LSP 会自动启动。右下角 fidget 显示索引进度，结束后就能用
    `gd` 跳转、`K` 看文档。
 
@@ -75,33 +75,33 @@ nix run .#switch -- nixos-desktop   # 正式切换
 
 ## 界面布局
 
-由 **edgy.nvim** 管理固定边栏，整体与 VSCode 一致：
+由 **edgy.nvim** 管理右侧与底部的钉住面板；文件浏览器按需弹出，不占固定左栏：
 
 ```text
 ┌──────────── mini.tabline：已打开 buffer 标签 ─────────────┐
-│ 文件浏览器    │ dropbar 面包屑：路径 › 类 › 函数   │ 符号大纲 │
-│ [文件|Git|缓冲]│                                    │ (trouble │
-│  neo-tree     │          编辑区                    │ symbols) │
-│               │   左侧：snacks.statuscolumn        │ 调试变量 │
-│               │   （行号 / git / 诊断 / 折叠）     │ 调用栈…  │
-│               ├────────────────────────────────────┤          │
-│               │ 底栏：诊断 / 终端 / QuickFix / 调试控制台 / help │
+│ dropbar 面包屑：路径 › 类 › 函数                     │ 符号大纲 │
+│                                                      │ (trouble │
+│                     编辑区                            │ symbols) │
+│    左侧：snacks.statuscolumn（行号/git/诊断/折叠）   │ 调试变量 │
+│                                                      │ 调用栈…  │
+│                                                      ├──────────┤
+│                                                      │ 底栏：诊断 / 终端 / QuickFix / 调试 REPL │
 └──────── lualine 全局状态栏（模式 / 分支 / 诊断 / 文件类型）─────┘
 ```
 
 | 区域 | 内容                                              | 打开方式                   |
 | ---- | ------------------------------------------------- | -------------------------- |
-| 左栏 | neo-tree（文件 / Git 状态 / 缓冲区 三个源）       | `<leader>e`                |
+| 文件 | Snacks explorer（全宽浮层，`q` 关闭）             | `<leader>e`                |
 | 右栏 | 符号大纲；调试时的 dap-ui 变量 / 栈 / 断点 / 监视 | `<leader>xs`；调试自动打开 |
 | 底栏 | trouble 诊断、终端、quickfix、调试 REPL、help     | `<leader>xx` / `<C-/>` 等  |
-| 全部 | 一键收起 / 展开所有边栏                           | `<leader>ue`               |
+| 全部 | 一键收起 / 展开所有钉住面板                       | `<leader>ue`               |
 
-边栏窗口内的通用键位（edgy 提供）：
+钉住面板（右栏 / 底栏）的通用键位（edgy 提供）：
 
 | 键位                | 功能                         |
 | ------------------- | ---------------------------- |
-| `q`                 | 关闭当前边栏窗口             |
-| `<C-q>`             | 隐藏当前边栏窗口（保留状态） |
+| `q`                 | 关闭当前面板窗口             |
+| `<C-q>`             | 隐藏当前面板窗口（保留状态） |
 | `Q`                 | 关闭整条边栏（如整个右栏）   |
 | `]w` / `[w`         | 同一边栏内下 / 上一个窗口    |
 | `]W` / `[W`         | 下 / 上一条边栏              |
@@ -109,8 +109,55 @@ nix run .#switch -- nixos-desktop   # 正式切换
 | `<C-w>+` / `<C-w>-` | 加高 / 降低边栏              |
 | `<C-w>=`            | 恢复默认尺寸                 |
 
-> 边栏窗口设置了 winfixwidth，**鼠标拖拽调宽不可用**（edgy 的既定限制），
+> 钉住面板设置了 winfixwidth，**鼠标拖拽调宽不可用**（edgy 的既定限制），
 > 请用上面的 `<C-w>` 键位。
+
+### 跨层导航（nvim ↔ herdr）
+
+`<C-h/j/k/l>` 先在本层窗口间移动；**本层已经没有那个方向的窗口时**，自动调用
+`herdr pane focus` 把光标送到相邻 pane（比如从 nvim 最右窗口直接进 pi 的 pane）。
+不在 herdr 里时自动退化为普通 `wincmd`，无需任何开关。
+
+实现见 `modules/dev/nixvim/ui.nix`（约 20 行 Lua，不依赖插件）。
+
+### UI 开关面板（`<leader>u`）
+
+统一用 `Snacks.toggle`，状态会直接显示在 which-key 里：
+
+| 键 | 开关 | 键 | 开关 |
+| --- | --- | --- | --- |
+| `uw` | 自动换行 | `ud` | 诊断 |
+| `ul` | 不可见字符 | `ui` | Inlay Hints |
+| `us` | 拼写检查 | `uI` | 缩进线 |
+| `uc` | 当前行高亮 | `uW` | 引用高亮 |
+| `uf` | 代码折叠 | `uT` | Treesitter 高亮 |
+| `un` | 行号 | `uS` | 平滑滚动 |
+| `uz` | 专注模式 | `uZ` | 窗口放大 |
+| `uA` | 动画 | `uC` | 上下文头（treesitter-context） |
+
+`uw` / `ul` / `us` / `uc` / `uf` 作用于 buffer，其余为全局。
+
+平滑滚动细节：
+
+- 终端只能整行插值，这是硬上限：Neovide 是像素级插值，所以「一模一样」做不到。
+  能调的只有帧数和时长，策略是 **帧多、总时长短**（120ms 内约 40 帧）。
+- 参数在 `plugins.nix` 的 `plugins.snacks.settings.scroll`：
+  `animate.duration.step` 越小帧越多（更顺但更吃 CPU），`total` 是总时长。
+- 长按 `<C-d>` 切到更快的 `animate_repeat`（60ms），不会拖成慢动作。
+- **Neovide 下自动让位**：`neovide.nix` 在 `VimEnter` 时设 `vim.g.snacks_scroll = false`，
+  避免 Neovide 原生滚动再叠一层动画。
+- 改完要**重启 nvim server**（`edit` 共享的 server 不会自动重读 init.lua），
+  否则看到的还是旧行为。
+
+### 外部改动自动重载
+
+`autoread` + `checktime`：pi / git 改了磁盘文件后 nvim 自动重载，并弹一条
+「已重载（外部修改）：a.nix, b.lua」。400ms 内多个文件只提示一次
+（`git checkout` 切一堆文件不会刷屏）。
+
+### 系统打开
+
+`gx`（normal / visual）用 `vim.ui.open` 打开光标下的 URL 或路径。
 
 ---
 
@@ -122,9 +169,9 @@ nix run .#switch -- nixos-desktop   # 正式切换
 | `Ctrl+Shift+F` 全局搜索   | `<leader>fg`                | ripgrep 全文搜索                |
 | `Ctrl+Shift+H` 全局替换   | `<leader>sr`                | grug-far 面板                   |
 | `Ctrl+Shift+P` 命令面板   | `<leader>fk` / `:`          | 键位搜索 / 命令行               |
-| `Ctrl+B` 侧边栏           | `<leader>e`                 | neo-tree 开关                   |
-| `Ctrl+Shift+E` 资源管理器 | `<leader>E` / `<leader>fE`  | 聚焦文件树 / 定位当前文件       |
-| `Ctrl+Shift+G` 源代码管理 | `<leader>gg` / `<leader>ge` | lazygit / 文件树 Git 源         |
+| `Ctrl+B` 侧边栏           | `<leader>e`                 | 文件浏览器开关                  |
+| `Ctrl+Shift+E` 资源管理器 | `<leader>e` / `<leader>fE`  | 打开浏览器 / 定位当前文件       |
+| `Ctrl+Shift+G` 源代码管理 | `<leader>gg` / `<leader>ge` | lazygit / Git 状态文件列表      |
 | `` Ctrl+` `` 终端         | `<C-/>`                     | 底部终端开关                    |
 | `Ctrl+S` 保存             | `<C-s>`                     | n / i / v 模式都可用            |
 | `F12` 转到定义            | `gd`                        |                                 |
@@ -197,80 +244,53 @@ semver 等。visual 模式选多行后按 `g<C-a>`，生成递增序列（1, 2, 
 
 ---
 
-## 文件树（neo-tree）
+## 文件浏览器（Snacks explorer）
+
+`<leader>e` 打开 **Snacks explorer**。它本质是一个 picker：全宽浮层、`q` / `Esc` 关闭，
+**不占固定左栏**。以目录启动 nvim 时也会自动打开（已接管 netrw）。
 
 ### 打开与定位
 
-| 键位          | 功能                                         |
-| ------------- | -------------------------------------------- |
-| `<leader>e`   | 开关文件树                                   |
-| `<leader>E`   | 光标跳到文件树                               |
-| `<leader>fE`  | 在树中**定位当前文件**（展开所在目录并高亮） |
-| `<leader>ge`  | 文件树切到 **Git 状态**源                    |
-| `<leader>be`  | 文件树切到**已打开缓冲区**源                 |
-| `nvim <目录>` | 直接以该目录打开文件树（接管 netrw）         |
+| 键位          | 功能                                       |
+| ------------- | ------------------------------------------ |
+| `<leader>e`   | 开关文件浏览器                             |
+| `<leader>fE`  | 定位当前文件（展开所在目录并高亮）         |
+| `<leader>ge`  | Git 状态文件列表（picker）                 |
+| `nvim <目录>` | 直接以该目录打开文件浏览器（接管 netrw）   |
 
-顶部标签栏 `[ 文件 |  Git |  缓冲]` 可以**鼠标点击**切源，键盘用 `<` / `>`。
+### 浏览与导航
 
-> 文件树**不会**自动跟随当前文件（`follow_current_file` 已关闭，否则会和 edgy
-> 冲突，导致「展开就折叠」）。需要定位时按 `<leader>fE`。
+| 键位            | 功能                                     |
+| --------------- | ---------------------------------------- |
+| `<CR>` / `l`    | 打开文件 / 展开折叠目录                  |
+| `h`             | 折叠目录                                 |
+| `<BS>`          | 上移一级目录                             |
+| `.`             | 把当前目录设为 cwd                       |
+| `H` / `I`       | 切换隐藏文件 / 切换 gitignore 文件       |
+| `Z`             | 折叠全部                                 |
+| `P`             | 预览面板开关                             |
+| `<leader>/`     | 在当前目录内 grep                        |
+| `<c-t>`         | 在当前目录开终端                         |
+| `]g` / `[g`     | 跳到下 / 上一个 git 改动                 |
+| `]d` / `[d`     | 跳到下 / 上一个诊断                      |
+| `q` / `Esc`     | 关闭                                     |
 
-### 树内键位（通用）
+### 文件操作
 
-| 键位            | 功能                                                         |
-| --------------- | ------------------------------------------------------------ |
-| `<CR>` / 双击   | 打开文件 / 展开或折叠目录                                    |
-| `C`             | 折叠当前目录                                                 |
-| `z`             | 折叠全部                                                     |
-| `s` / `S` / `t` | 在垂直分屏 / 水平分屏 / 新标签页打开                         |
-| `w`             | 用窗口选择器指定在哪个窗口打开                               |
-| `P`             | 浮窗预览文件（`l` 聚焦预览，`<C-f>/<C-b>` 滚动）             |
-| `a`             | 新建文件（以 `/` 结尾则建目录，支持 `a/b/c.txt` 一次建多级） |
-| `A`             | 新建目录                                                     |
-| `r` / `b`       | 重命名 / 只改文件名（保留扩展名）                            |
-| `d` / `T`       | 删除 / 移到回收站（`U` 从回收站恢复）                        |
-| `y` / `x` / `p` | 复制 / 剪切 / 粘贴（可跨目录）                               |
-| `c` / `m`       | 复制到… / 移动到…（输入目标路径）                            |
-| `u`             | 撤销上一次文件操作                                           |
-| `<Tab>`         | 多选（之后 `d`/`y`/`x` 作用于全部选中项）                    |
-| `R`             | 刷新                                                         |
-| `q`             | 关闭文件树                                                   |
-| `?`             | 显示全部键位帮助                                             |
+| 键位            | 功能                                                     |
+| --------------- | -------------------------------------------------------- |
+| `<Tab>`         | 多选（之后 `m`/`c`/`d` 作用于全部选中项）                |
+| `m`             | 单选 = 重命名；多选 = 把选中项**移动**到当前目录         |
+| `c`             | 单选 = 复制为…；多选 = 把选中项**复制**到当前目录        |
+| `r`             | 重命名当前文件                                           |
+| `a`             | 新建文件（以 `/` 结尾建目录，支持 `a/b/c.txt` 多级）     |
+| `d`             | 删除（优先丢进系统回收站）                               |
+| `o`             | 用系统程序打开                                           |
+| `u`             | 刷新                                                     |
+| `y` / `p`       | 复制路径到寄存器 / 粘贴（可跨目录、跨实例）              |
 
-> `<Space>` 在树里**不再是**展开键（neo-tree 默认如此），已改回 leader，
-> 这样在树里也能直接用 `<leader>ff` 之类的键位。
-
-### 文件源专属
-
-| 键位                  | 功能                                                               |
-| --------------------- | ------------------------------------------------------------------ |
-| `/`                   | 模糊搜索并过滤树（`<C-x>` 清除过滤）                               |
-| `D`                   | 只模糊搜索目录                                                     |
-| `f`                   | 按回车提交的过滤                                                   |
-| `H`                   | 显示 / 隐藏点文件和 gitignore 文件                                 |
-| `.`                   | 把光标所在目录设为根目录                                           |
-| `<BS>`                | 根目录上移一级                                                     |
-| `]g` / `[g`           | 跳到下 / 上一个有 Git 改动的文件                                   |
-| `i`                   | 查看文件详情（大小、时间）                                         |
-| `o` + `n/s/m/t/g/d/c` | 按 名称 / 大小 / 修改时间 / 类型 / git 状态 / 诊断 / 创建时间 排序 |
-
-### Git 状态源专属
-
-| 键位        | 功能                 |
-| ----------- | -------------------- |
-| `ga`        | 暂存文件             |
-| `gu`        | 取消暂存             |
-| `gt`        | 切换暂存状态         |
-| `gr`        | 还原文件改动（危险） |
-| `A`         | 暂存全部             |
-| `gc`        | 提交                 |
-| `gp` / `gl` | 推送 / 拉取          |
-| `gg`        | 提交并推送           |
-| `gU`        | 撤销上一次提交       |
-
-### 缓冲区源专属
-
-`d` / `bd` 关闭选中的 buffer。
+> 批量移动的姿势：源目录 `<Tab>` 选中多个文件 → 导航到目标目录 → `m`。
+> 不再有独立的「Git 源 / 缓冲源」：Git 看 `<leader>ge`，buffer 看 `<leader>fb`。
 
 ---
 
@@ -508,10 +528,10 @@ blame（作者 · 时间 · 提交信息）。
 - 在 lazygit 里选中文件按 `e`，会**在当前 nvim 里**打开该文件（不会嵌套启动新实例）。
 - lazygit 常用键：`<Space>` 暂存、`c` 提交、`P` 推送、`p` 拉取、`?` 帮助、`q` 退出。
 
-### 文件树里的 Git
+### Git 状态文件列表
 
-`<leader>ge` 把文件树切到 Git 状态源，可以在树里直接暂存、提交、推送，
-见[文件树](#git-状态源专属)。
+`<leader>ge` 用 picker 列出所有有改动的文件（替代原来的「文件树 Git 源」）：
+回车打开、`<Tab>` 多选，暂存 / 提交交给 `<leader>gg`（lazygit）。
 
 ---
 
@@ -525,7 +545,6 @@ blame（作者 · 时间 · 提交信息）。
 | ----------------- | ----------------------------- |
 | `]b` / `[b`       | 下 / 上一个 buffer            |
 | `<leader>fb`      | picker 选择 buffer            |
-| `<leader>bb`      | mini.pick 选择 buffer（轻量） |
 | `<leader>bd`      | 关闭当前 buffer               |
 | `<leader>bo`      | 关闭其他所有 buffer           |
 | `<C-^>`（normal） | 在最近两个 buffer 间切换      |
@@ -537,7 +556,7 @@ blame（作者 · 时间 · 提交信息）。
 
 | 键位                | 功能                                      |
 | ------------------- | ----------------------------------------- |
-| `<C-h/j/k/l>`       | 切到左 / 下 / 上 / 右窗口（终端里也可用） |
+| `<C-h/j/k/l>`       | 切到左 / 下 / 上 / 右窗口；**到边缘自动跳到 herdr 相邻 pane** |
 | `<C-↑>` / `<C-↓>`   | 窗口加高 / 降低                           |
 | `<C-←>` / `<C-→>`   | 窗口收窄 / 加宽                           |
 | `<leader>Wv`        | 垂直分屏                                  |
@@ -546,7 +565,7 @@ blame（作者 · 时间 · 提交信息）。
 | `<leader>Wo`        | 只保留当前窗口                            |
 | `<leader>Wh` / `Wl` | 不换行时水平滚动                          |
 | `<leader>zm`        | 当前窗口临时全屏（再按恢复）              |
-| `<leader>ue`        | 收起 / 展开全部 edgy 边栏                 |
+| `<leader>ue`        | 收起 / 展开所有钉住面板（右栏 + 底栏）    |
 
 `q` 可以直接关闭 quickfix、help、man、checkhealth 等特殊窗口。终端尺寸变化时，
 窗口会自动重新等分。
@@ -730,7 +749,28 @@ dap-ui 面板内：`<CR>` 展开变量，`e` 编辑变量值，`d` 删除监视�
 - **snacks.statuscolumn**：行号列整合 git 标记、诊断图标和折叠标记。
 - **render-markdown**：Markdown 的标题、列表、表格、代码块直接在编辑区渲染。
 - **colorizer**：`#ff79c6` 这类颜色值会以对应颜色作为背景显示。
+- **rainbow-delimiters**：括号按嵌套层级着色，深嵌套时更容易定位。
+- **平滑滚动**（snacks.scroll）：`<C-d>` / `<C-u>` / 滚轮 / `zz` 都是按行插值的短动画（120ms、约 40 帧、`outCubic`）；`<leader>uS` 可关掉，`<leader>uA` 关全部动画。
 - **通知**：右上角弹出（snacks.notifier），LSP 进度单独在右下角显示（fidget）。
+
+---
+
+## Markdown 预览
+
+两条轨道各管一段，互不替代：
+
+| 轨道     | 插件                  | 管什么                                   | 键位          |
+| -------- | --------------------- | ---------------------------------------- | ------------- |
+| 编辑时   | render-markdown       | 标题 / 列表 / 表格 / 代码块在编辑区渲染  | `<leader>mr`  |
+| 验收时   | markdown-preview.nvim | 浏览器里看真实排版、宽表、Mermaid、打印  | `<leader>mp`  |
+
+- 进入 `markdown` / `gitcommit` buffer 时自动开 `wrap` + `linebreak`，中文长段落不会在词中断行。
+- `<leader>mr` 开关编辑器内渲染（`RenderMarkdown toggle`）：想看清原始 Markdown 源码时关掉它。
+- `<leader>mp` 开关浏览器预览（`MarkdownPreviewToggle`）：在默认浏览器打开一个跟随 buffer 实时刷新的页面，滚动位置与编辑器同步。
+- 预览样式来自 `modules/dev/nixvim/markdown-preview.css`，装到 `~/.config/markdown-preview/dracula.css`，配色与编辑器 Dracula 一致。
+
+> 注意：`g:mkdp_markdown_css` 指向的文件会**整体替换**插件默认的 `/_static/markdown.css`，
+> 不是追加。所以那份 CSS 必须自足（标题、列表、表格、代码块等基础排版都在里面）。
 
 ---
 
@@ -765,10 +805,9 @@ dap-ui 面板内：`<CR>` 展开变量，`e` 编辑变量值，`d` 删除监视�
 - 光标动画 + 粒子特效（pixiedust），平滑滚动
 - 浮窗圆角、阴影和模糊
 
-> **`animated_windows` 已关闭**（`neovide.nix`）。edgy 排版侧边栏时会在几十毫秒内
-> 多次改变窗口几何（neo-tree 先以全宽浮窗创建，再转成 32 列分屏），终端里看不出来，
-> 但开启窗口动画后每一轮都会被当作一次 150ms 动画播放，侧边栏会反复滑出滑入。
-> 如果侧边栏仍然抖动，先检查 `animated_windows` 是否被改动。
+> **`animated_windows` 已关闭**（`neovide.nix`）。edgy 排版右侧面板时会在几十毫秒内
+> 多次改变窗口几何，终端里看不出来，但开启窗口动画后每一轮都会被当作一次 150ms
+> 动画播放，面板会反复滑出滑入。如果面板抖动，先检查 `animated_windows` 是否被改动。
 
 ---
 
@@ -812,7 +851,7 @@ cd ~/Project/foo && nvim
 ```text
 ]h / [h 逐个检查改动，<leader>gp 预览，<leader>gs 暂存
 → <leader>gg 打开 lazygit 写提交信息并推送
-或在文件树 <leader>ge 切到 Git 源，ga 暂存 / gc 提交
+或用 <leader>ge 列出改动文件，<leader>gg 里 ga 暂存 / gc 提交
 ```
 
 ### 6. 跑命令
@@ -855,8 +894,9 @@ modules/dev/nixvim/
 ├── home.nix       # 模块入口：rhen.nixvim.enable 开关 + 引入以下文件
 ├── options.nix    # rhen.nixvim.enable 选项声明
 ├── core.nix       # leader、vim 选项、autocmd（复制高亮 / 恢复光标 / 自动建目录 / q 关窗口）
+├── ui.nix         # 交互层：跨层导航、<leader>u 开关面板、重载提示、gx
 ├── keymaps.nix    # 全局键位（唯一事实源）
-├── plugins.nix    # UI / IDE 插件（snacks、edgy、neo-tree、blink、dap、ufo、harpoon…）
+├── plugins.nix    # UI / IDE 插件（snacks、edgy、blink、dap、ufo、harpoon…）
 ├── languages.nix  # treesitter、LSP、诊断、conform、lint、inlay hints、codelens
 ├── rime.nix       # rime.nvim（手写 derivation，升级时最容易坏）
 └── neovide.nix    # Neovide GUI 设置
@@ -869,18 +909,13 @@ modules/dev/nixvim/
 - 新增 `<leader>` 前缀组时，同步在 `plugins.nix` 的 which-key `spec` 里加上组名。
 - `lib.nixvim.mkRaw` 在模块作用域里不可用，Lua 代码统一写成 `{ __raw = "..."; }`。
 
-### edgy 兼容性注意（改 neo-tree / edgy 前必读）
+### 文件浏览器与 edgy 的边界
 
-- neo-tree 采用**单窗口 + selector 切源**的架构，**不要**改成每个源一个 pinned
-  窗口：selector 切源后，edgy 的过滤器会认错窗口，导致无限重排和闪跳。
-- `close_if_last_window` 必须为 false：edgy 重排时会短暂让 neo-tree 看起来像
-  最后一个窗口，触发 `q!` 直接退出 nvim。
-- `follow_current_file` 必须为 false：它会在 BufEnter 时折叠所有未登记为
-  explicitly_opened 的目录（手动展开不会登记），表现为「展开就折叠」。
-- neo-tree 视图的 edgy `wo.winbar` 设为 false，保留 neo-tree 的 source selector
-  标签栏。
-- 尽量不要用 neo-tree 的 `e`（auto_expand_width）：它和 edgy 的固定宽度冲突，
-  会引起闪烁（edgy 上游 issue #37）。
+- 文件浏览器是 **Snacks explorer**（picker 形态，浮层），不是钉住窗口，
+  因此不再有「展开就折叠 / selector 认错窗口 / `q!` 退出 nvim」这些历史问题。
+- edgy 只负责右侧（trouble symbols、dap-ui）与底部（终端、诊断、quickfix）。
+  新增钉住视图时在 `plugins.nix` 的 edgy 配置里加，不要给 explorer 做钉住。
+- 钉住面板的 `winfixwidth` 会禁止鼠标拖宽，用 `<C-w>>` / `<C-w><`。
 
 ### 构建与验证
 
@@ -900,26 +935,25 @@ INITLUA=$(readlink -f /tmp/hm-result/home-files/.config/nvim/init.lua)
   -c "lua print(vim.g.mapleader == ' ')" -c "qall!"
 ```
 
-验证时要检查**配置确实生效**（比如 `require('neo-tree').ensure_config()` 里的字段值、
+验证时要检查**配置确实生效**（比如 `Snacks.picker` / `require('edgy')` 的字段值、
 `vim.fn.maparg()` 的结果），而不是只看「启动没报错」：很多插件的错误会被
-lazy 加载或 `vim.schedule` 吞掉。生成的 init.lua 是 LuaJIT 字节码，
+`vim.schedule` 吞掉。生成的 init.lua 是 LuaJIT 字节码，
 可以用 `nix run nixpkgs#luajit -- -bl <file>` 反汇编查看。
 
 ---
 
 ## 常见问题
 
-**Q：在文件树里按空格不展开了？**
-A：故意的。neo-tree 默认把 `<Space>` 设成展开键，会遮蔽 leader，导致在树里按
-`<leader>ff` 等键位失灵。展开目录用 `<CR>` 或鼠标双击。
+**Q：文件浏览器怎么不是常驻左栏了？**
+A：已从 neo-tree 换成 `Snacks.explorer()`（`<leader>e`）。它更轻、文件操作更强
+（`<Tab>` 多选后 `m` 移动 / `c` 复制），代价是树变成浮层、需要时再开。
+需要定位当前文件按 `<leader>fE`。
 
-**Q：文件树不自动跟随当前文件了？**
-A：自动跟随会和 edgy 冲突，导致「展开即折叠」甚至闪退，所以关闭了。
-需要定位时按 `<leader>fE`。
+**Q：Git 改动在哪儿看？**
+A：`<leader>ge` 列出改动文件（picker），`<leader>gg` 是 lazygit，`]h` / `[h` 逐个 hunk。
 
-**Q：Oil 去哪了？**
-A：已换成常驻侧边栏 neo-tree。树里可以直接新建 / 删除 / 重命名 / 移动文件，
-见[文件树](#树内键位通用)。
+**Q：`<leader>bb` 怎么没了？**
+A：它和 `<leader>fb` 重复，已删；buffer 统一用 `<leader>fb`。
 
 **Q：`s` 按下去怎么不是删字符替换了？**
 A：`s` 被 flash 跳转占用（原生 `s` 等价于 `cl`，直接用 `cl` 即可）。
