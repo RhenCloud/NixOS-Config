@@ -5,6 +5,7 @@
 #   scripts/ci-build-push.sh host:<hostname>        构建某台主机的 toplevel
 #   scripts/ci-build-push.sh flake-packages         构建全部 flake 自有包
 #   scripts/ci-build-push.sh overlay-packages       构建全部 overlay 覆盖的包
+#   scripts/ci-build-push.sh heavy-base             构建共享重编译依赖（niri 等，带 narinfo 预检）
 #
 # 每组流程：nix build（gcroot 保护）→ attic/cachix push 闭包 → 删 gcroot →
 # nix store delete 顶层路径 → nix store gc。依赖随后续组需要时从缓存重新取回，
@@ -16,7 +17,7 @@
 
 set -euo pipefail
 
-group="${1:?用法: ci-build-push.sh host:<hostname>|flake-packages|overlay-packages}"
+group="${1:?用法: ci-build-push.sh host:<hostname>|flake-packages|overlay-packages|heavy-base}"
 
 expr_for() {
   case "$1" in
@@ -56,6 +57,23 @@ let
   );
 in
   map (n: pkgs.${n}) overlayNames
+EOF
+      ;;
+    heavy-base)
+      # 跨构建组共享的重编译依赖（上游缓存不可能命中的本地 patch 包）。
+      # 两段式 CI 的第一阶段只构建这些，推热缓存后 matrix 各组直接命中。
+      cat <<'EOF'
+let
+  flake = builtins.getFlake (toString ./.);
+  pkgs = flake.nixosConfigurations.nixos-desktop.pkgs;
+  system = pkgs.stdenv.hostPlatform.system;
+in
+  [
+    # overlay 全局替换后的 niri（带 pin.patch，上游缓存永不命中）
+    pkgs.niri
+    # 桌面实际用的是 niri-flake 的 unstable 版，不是 nixpkgs stable
+    flake.inputs.niri.packages.${system}.xwayland-satellite-unstable
+  ]
 EOF
       ;;
     *)

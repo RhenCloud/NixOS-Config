@@ -35,10 +35,113 @@ env:
   ATTIC_CACHE: public
 
 jobs:
-  publish:
-    name: Build & Publish Cache
+  # ── 第一阶段：构建共享重编译依赖 ──────────────────────────────
+  # niri 因本地 pin.patch 永远不可能命中 niri.cachix.org，
+  # 它是 desktop / flake-packages 的共同重依赖。单独一个 job 先编译
+  # 并推热缓存，下游 matrix 各组就不用重复编译。
+  # 重依赖未变时 narinfo 预检命中，整个 job 在几十秒内结束。
+  base:
+    name: Build shared heavy deps
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 180
+    outputs:
+      needed: ${{ steps.precheck.outputs.needed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/powershell /opt/hostedtoolcache || true
+          docker image prune -af 2>/dev/null || true
+          df -h / | tail -1
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+        with:
+          extra-conf: |
+            experimental-features = nix-command flakes
+            # 构建时优先复用已有缓存，少重编
+            extra-substituters = https://cache.rhen.cloud/public
+            extra-trusted-public-keys = public:${{ vars.ATTIC_PUBLIC_KEY }}
+            # 磁盘见底时自动 GC 兜底；构建产物由 out-link gcroot 保护
+            min-free = 2147483648
+            max-free = 6442450944
+
+      # 水位预检：求值出重依赖的 outPath，逐个查 attic 是否已有 narinfo。
+      # 全部命中 → needed=false，跳过编译；任一缺失 → 全量构建该组
+      # （重依赖之间有共享 build closure，拆开构建反而不划算）。
+      - name: Precheck cache coverage
+        id: precheck
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2016  # ${system} 是 Nix 表达式变量，不是 shell 变量
+          expr='let
+            flake = builtins.getFlake (toString ./.);
+            pkgs = flake.nixosConfigurations.nixos-desktop.pkgs;
+            system = pkgs.stdenv.hostPlatform.system;
+          in
+            map (p: p.outPath) [
+              pkgs.niri
+              flake.inputs.niri.packages.${system}.xwayland-satellite-unstable
+            ]'
+          paths=$(nix eval --impure --json --expr "$expr" | jq -r '.[]')
+          missing=0
+          for p in $paths; do
+            hash=$(basename "$p" | cut -d- -f1)
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 \
+              "https://cache.rhen.cloud/public/${hash}.narinfo")
+            echo "$code  $p"
+            [ "$code" = 200 ] || missing=1
+          done
+          if [ "$missing" = 0 ]; then
+            echo "全部重依赖已在缓存中，跳过编译"
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "有重依赖缺失，需要编译"
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install and login Attic
+        if: steps.precheck.outputs.needed == 'true'
+        shell: bash
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          nix profile install nixpkgs#attic-client
+          # 上游过滤由 Attic 自己做（缓存已登记 6 个上游 key），
+          # 日志里会显示 "N already cached, M in upstream"。
+          attic login rhen "$ATTIC_SERVER" "$ATTIC_TOKEN"
+
+      - name: Build and push heavy deps
+        if: steps.precheck.outputs.needed == 'true'
+        shell: bash
+        env:
+          ATTIC_PUSH_TOKEN: ${{ secrets.ATTIC_PUSH_TOKEN }}
+        run: ./scripts/ci-build-push.sh heavy-base
+
+  # ── 第二阶段：matrix 扇出，并行构建各主机与 flake 包 ──────────
+  # attic 的分块去重是幂等的，并发推送同一路径安全。
+  # fail-fast: false 保证单个目标（如某个包坏了）不拖死其他组——
+  # 成功的组依然把缓存推上去，这是缓存持续温热的关键。
+  build:
+    name: ${{ matrix.target }}
+    needs: base
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      # 推送入带宽有限，先保守限 2 并发；观察稳定后可放开
+      max-parallel: 2
+      matrix:
+        target:
+          - host:nixos-desktop
+          - host:yc-hk-1
+          - host:nixos-homeserver
+          - flake-packages
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -57,11 +160,8 @@ jobs:
         with:
           extra-conf: |
             experimental-features = nix-command flakes
-            # 构建时优先复用已有缓存，少重编
             extra-substituters = https://cache.rhen.cloud/public
             extra-trusted-public-keys = public:${{ vars.ATTIC_PUBLIC_KEY }}
-            # 磁盘见底时自动 GC 兜底；构建产物由 out-link gcroot 保护
-            # 2 GiB / 6 GiB，nix.conf 只接受字面量
             min-free = 2147483648
             max-free = 6442450944
 
@@ -71,31 +171,28 @@ jobs:
           ATTIC_TOKEN: ${{ secrets.ATTIC_PUSH_TOKEN }}
         run: |
           set -euo pipefail
-          if [ -z "${ATTIC_TOKEN:-}" ]; then
-            echo "::warning::ATTIC_PUSH_TOKEN 未设置，跳过推送"
-            exit 0
-          fi
           nix profile install nixpkgs#attic-client
-          # 上游过滤由 Attic 自己做（缓存已登记 6 个上游 key），
-          # 日志里会显示 "N already cached, M in upstream"。
           attic login rhen "$ATTIC_SERVER" "$ATTIC_TOKEN"
 
-      # 一次性构建全部目标会把 runner 磁盘占满，改为逐组构建 → 推送 → 清理，
-      # 后续组的共享依赖从刚推送的缓存取回。
-      - name: Build, push and clean per target
+      # 每组流程：nix build（gcroot 保护）→ push 闭包 → 清理本地 store，
+      # 磁盘峰值只相当于单组闭包大小。
+      - name: Build, push and clean
         shell: bash
         env:
           ATTIC_PUSH_TOKEN: ${{ secrets.ATTIC_PUSH_TOKEN }}
+        run: ./scripts/ci-build-push.sh "${{ matrix.target }}"
+
+  # ── 汇总：让分支保护/PR 检查有一个统一的落地状态 ─────────────
+  summary:
+    name: Publish summary
+    needs: [base, build]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report
         run: |
-          set -euo pipefail
-          if [ -z "${ATTIC_PUSH_TOKEN:-}" ]; then
-            echo "::warning::ATTIC_PUSH_TOKEN 未设置，跳过构建"
-            exit 0
-          fi
-          for target in \
-            host:nixos-desktop \
-            host:yc-hk-1 \
-            host:nixos-homeserver \
-            flake-packages; do
-            ./scripts/ci-build-push.sh "$target"
-          done
+          echo "base:   ${{ needs.base.result }}"
+          echo "build:  ${{ needs.build.result }}"
+      - name: Fail if any job failed
+        if: needs.base.result == 'failure' || needs.build.result == 'failure' || needs.build.result == 'cancelled'
+        run: exit 1
