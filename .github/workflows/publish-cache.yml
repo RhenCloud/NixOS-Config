@@ -64,8 +64,16 @@ jobs:
           extra-conf: |
             experimental-features = nix-command flakes
             # 构建时优先复用已有缓存，少重编
-            extra-substituters = https://cache.rhen.cloud/public
+            # 外部 cachix 可命中未打 patch 的原包（noctalia 等大件直接免编译）
+            extra-substituters = https://cache.rhen.cloud/public https://hyprland.cachix.org
+              https://nix-community.cachix.org https://noctalia.cachix.org
+              https://niri.cachix.org https://vicinae.cachix.org
             extra-trusted-public-keys = public:${{ vars.ATTIC_PUBLIC_KEY }}
+              hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc=
+              nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+              noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
+              niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964=
+              vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=
             # 磁盘见底时自动 GC 兜底；构建产物由 out-link gcroot 保护
             min-free = 2147483648
             max-free = 6442450944
@@ -160,8 +168,15 @@ jobs:
         with:
           extra-conf: |
             experimental-features = nix-command flakes
-            extra-substituters = https://cache.rhen.cloud/public
+            extra-substituters = https://cache.rhen.cloud/public https://hyprland.cachix.org
+              https://nix-community.cachix.org https://noctalia.cachix.org
+              https://niri.cachix.org https://vicinae.cachix.org
             extra-trusted-public-keys = public:${{ vars.ATTIC_PUBLIC_KEY }}
+              hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc=
+              nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+              noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
+              niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964=
+              vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=
             min-free = 2147483648
             max-free = 6442450944
 
