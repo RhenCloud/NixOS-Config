@@ -140,6 +140,100 @@ mkIf config.rhen.nixvim.enable {
       };
     };
 
+    # ── inlay hints 与 codelens ──────────────────────────
+    # inlay hints：支持 inlayHint 的 server attach 后默认开启，
+    # <leader>ih 全局开关。rust_analyzer/gopls/ts_ls/lua_ls/clangd 均支持。
+    # codelens：支持 codeLens 的 server attach 后自动刷新，
+    # <leader>cl 运行 / <leader>cL 刷新。
+    autoGroups.LspInlayCodelens.clear = true;
+    autoCmd = [
+      {
+        event = [ "LspAttach" ];
+        group = "LspInlayCodelens";
+        callback.__raw = ''
+          function(args)
+            local client = vim.lsp.get_client_by_id(args.data.client_id)
+            if not client then
+              return
+            end
+            -- inlay hints：默认启用（vim.lsp.inlay_hint 在 0.11+ 为全局状态）
+            if client:supports_method("textDocument/inlayHint") then
+              vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
+            end
+            -- codelens：attach 即刷新，之后由下面的 autocmd 周期刷新
+            if client:supports_method("textDocument/codeLens") then
+              vim.lsp.codelens.refresh({ bufnr = args.buf })
+            end
+          end
+        '';
+      }
+      {
+        event = [
+          "BufEnter"
+          "CursorHold"
+          "InsertLeave"
+        ];
+        group = "LspInlayCodelens";
+        callback.__raw = ''
+          function(args)
+            -- 只有当前 buffer 存在支持 codelens 的 client 才刷新
+            for _, client in ipairs(vim.lsp.get_clients({ bufnr = args.buf })) do
+              if client:supports_method("textDocument/codeLens") then
+                vim.lsp.codelens.refresh({ bufnr = args.buf })
+                return
+              end
+            end
+          end
+        '';
+      }
+    ];
+
+    # ts_ls 与 lua_ls 的 inlay hints 默认关闭，这里显式启用
+    plugins.lsp.servers.ts_ls.settings.typescript.inlayHints = {
+      includeInlayParameterNameHints = "all";
+      includeInlayFunctionParameterTypeHints = true;
+      includeInlayVariableTypeHints = true;
+      includeInlayEnumMemberValueHints = true;
+    };
+    plugins.lsp.servers.ts_ls.settings.javascript.inlayHints = {
+      includeInlayParameterNameHints = "all";
+      includeInlayFunctionParameterTypeHints = true;
+      includeInlayVariableTypeHints = true;
+    };
+    plugins.lsp.servers.lua_ls.settings.Lua.hint = {
+      enable = true;
+      paramType = true;
+      paramName = "All";
+    };
+    # gopls 的 inlay hints（gopls 用 hints 命名空间）
+    plugins.lsp.servers.gopls.settings.gopls.hints = {
+      parameterNames = true;
+      assignVariableTypes = true;
+      constantValues = true;
+      compositeLiteralTypes = true;
+    };
+
+    keymaps = [
+      {
+        mode = "n";
+        key = "<leader>ih";
+        action.__raw = "function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 }), { bufnr = 0 }) end";
+        options.desc = "开关 inlay hints";
+      }
+      {
+        mode = "n";
+        key = "<leader>cl";
+        action.__raw = "function() vim.lsp.codelens.run() end";
+        options.desc = "运行 codelens 操作";
+      }
+      {
+        mode = "n";
+        key = "<leader>cL";
+        action.__raw = "function() vim.lsp.codelens.refresh({ bufnr = 0 }) end";
+        options.desc = "刷新 codelens";
+      }
+    ];
+
     extraConfigLua = ''
       vim.lsp.config('typos_lsp', {
         cmd = { "${lib.getExe pkgs.typos-lsp}" },
@@ -163,5 +257,8 @@ mkIf config.rhen.nixvim.enable {
     isort
     prettierd
     typos-lsp
+    # snacks.picker 的外部依赖：文件/项目扫描（fd）与全文搜索（rg）
+    fd
+    ripgrep
   ];
 }

@@ -68,7 +68,9 @@ mkIf config.rhen.nixvim.enable {
     {
       mode = "n";
       key = "<leader>fp";
-      action = "<cmd>Telescope projects<CR>";
+      action = {
+        __raw = "function() require('snacks').picker.projects() end";
+      };
       options.desc = "项目列表";
     }
     {
@@ -79,9 +81,36 @@ mkIf config.rhen.nixvim.enable {
     }
     {
       mode = "n";
+      key = "<leader>ge";
+      action = "<cmd>Neotree toggle git_status<CR>";
+      options.desc = "文件树切到 Git 状态";
+    }
+    {
+      mode = "n";
+      key = "<leader>be";
+      action = "<cmd>Neotree toggle buffers<CR>";
+      options.desc = "文件树切到缓冲区";
+    }
+    {
+      # 开关 edgy 边栏（全部钉住视图）
+      mode = "n";
+      key = "<leader>ue";
+      action = {
+        __raw = "function() require('edgy').toggle() end";
+      };
+      options.desc = "开关全部边栏 (edgy)";
+    }
+    {
+      mode = "n";
       key = "<leader>E";
       action = "<cmd>Neotree focus<CR>";
       options.desc = "聚焦文件树";
+    }
+    {
+      mode = "n";
+      key = "<leader>fE";
+      action = "<cmd>Neotree reveal<CR>";
+      options.desc = "文件树中定位当前文件";
     }
     # visual 粘贴不污染默认寄存器
     {
@@ -247,6 +276,13 @@ mkIf config.rhen.nixvim.enable {
       key = "<leader>xt";
       action = "<cmd>Trouble todo toggle<CR>";
       options.desc = "TODO 列表";
+    }
+    {
+      # 符号大纲钉在 edgy 右栏，focus=false 开关不抢焦点
+      mode = "n";
+      key = "<leader>xs";
+      action = "<cmd>Trouble symbols toggle focus=false win.position=right<CR>";
+      options.desc = "符号大纲 (右栏)";
     }
     {
       mode = "n";
@@ -422,6 +458,19 @@ mkIf config.rhen.nixvim.enable {
       };
       options.desc = "快速开关终端";
     }
+    {
+      # 多数终端把 <C-/> 发成 <C-_>，两者都映射才能在终端版 nvim 生效
+      # （插入模式的 <C-_> 仍归 rime 用于禁用输入法）
+      mode = [
+        "n"
+        "t"
+      ];
+      key = "<C-_>";
+      action = {
+        __raw = "function() require('snacks').terminal() end";
+      };
+      options.desc = "which_key_ignore";
+    }
     # ── snacks 其他模块 ──────────────────────────────────
     {
       mode = "n";
@@ -546,35 +595,101 @@ mkIf config.rhen.nixvim.enable {
       options.desc = "Buffer 列表 (mini.pick)";
     }
 
-    # ── Telescope 扩展键位 ────────────────────────────────
+    # ── snacks.picker 键位 ──────────────────────────────
+    {
+      mode = "n";
+      key = "<leader>ff";
+      action = {
+        __raw = "function() require('snacks').picker.files() end";
+      };
+      options.desc = "查找文件";
+    }
+    {
+      mode = "n";
+      key = "<leader>fg";
+      action = {
+        __raw = "function() require('snacks').picker.grep() end";
+      };
+      options.desc = "全文搜索";
+    }
+    {
+      mode = "n";
+      key = "<leader>fb";
+      action = {
+        __raw = "function() require('snacks').picker.buffers() end";
+      };
+      options.desc = "Buffer 列表";
+    }
+    {
+      mode = "n";
+      key = "<leader>fh";
+      action = {
+        __raw = "function() require('snacks').picker.help() end";
+      };
+      options.desc = "帮助文档";
+    }
+    {
+      mode = "n";
+      key = "<leader>fd";
+      action = {
+        __raw = "function() require('snacks').picker.diagnostics() end";
+      };
+      options.desc = "诊断列表";
+    }
     {
       mode = "n";
       key = "<leader>fr";
-      action = "<cmd>Telescope resume<CR>";
+      action = {
+        __raw = "function() require('snacks').picker.resume() end";
+      };
       options.desc = "恢复上次搜索";
     }
     {
       mode = "n";
       key = "<leader>fo";
-      action = "<cmd>Telescope oldfiles<CR>";
+      action = {
+        __raw = "function() require('snacks').picker.recent() end";
+      };
       options.desc = "最近文件";
     }
     {
       mode = "n";
       key = "<leader>fk";
-      action = "<cmd>Telescope keymaps<CR>";
+      action = {
+        __raw = "function() require('snacks').picker.keymaps() end";
+      };
       options.desc = "键位搜索";
     }
     {
       mode = "n";
       key = "<leader>f/";
-      action = "<cmd>Telescope current_buffer_fuzzy_find<CR>";
-      options.desc = "当前文件模糊搜索";
+      action = {
+        __raw = "function() require('snacks').picker.lines() end";
+      };
+      options.desc = "当前文件行搜索";
     }
     {
       mode = "n";
+      key = "<leader>fw";
+      action = {
+        __raw = "function() require('snacks').picker.grep_word() end";
+      };
+      options.desc = "搜索光标下单词";
+    }
+    {
+      mode = "n";
+      key = "<leader>fj";
+      action = {
+        __raw = "function() require('snacks').picker.jumps() end";
+      };
+      options.desc = "跳转列表";
+    }
+    {
+      # snacks.picker 没有原生 yank 源；yanky 的 YankyRingHistory
+      # 走 vim.ui.select，已自动被 snacks ui_select 接管
+      mode = "n";
       key = "<leader>fy";
-      action = "<cmd>Telescope yank_history<CR>";
+      action = "<cmd>YankyRingHistory<CR>";
       options.desc = "粘贴历史 (yanky)";
     }
 
@@ -730,6 +845,32 @@ mkIf config.rhen.nixvim.enable {
         __raw = "function() require('dapui').toggle() end";
       };
       options.desc = "调试 UI";
+    }
+
+    # ── 折叠（nvim-ufo）：zR/zM 走 ufo API，不改写 foldlevel ──
+    {
+      mode = "n";
+      key = "zR";
+      action = {
+        __raw = "function() require('ufo').openAllFolds() end";
+      };
+      options.desc = "展开全部折叠";
+    }
+    {
+      mode = "n";
+      key = "zM";
+      action = {
+        __raw = "function() require('ufo').closeAllFolds() end";
+      };
+      options.desc = "折叠全部";
+    }
+    {
+      mode = "n";
+      key = "zp";
+      action = {
+        __raw = "function() require('ufo').peekFoldedLinesUnderCursor() end";
+      };
+      options.desc = "预览折叠内容";
     }
 
     # ── localleader（\）───────────────────────────────────

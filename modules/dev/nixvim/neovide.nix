@@ -20,7 +20,12 @@ mkIf config.rhen.nixvim.enable {
     maximized = false
     transparency = 0.92
     blur = true
-    animated_windows = true
+    # 必须关闭：edgy 重排边框布局时会短时间内多次改变窗口几何
+    # （neo-tree 先以全宽浮窗创建，再被 edgy 转成 32 列分屏；启动阶段
+    # 同一 FileType/BufWinEnter/WinResized 事件会触发多轮 Layout.layout）。
+    # 终端里这些中间态不可见，但 Neovide 会把每一轮都当作一次窗口动画
+    # 播放，表现为侧边栏反复滑出滑入 / 来回开合切换。
+    animated_windows = false
     window_animation_time = 0.15
     opacity_change_time = 0.2
     cursor_animation_length = 0.08

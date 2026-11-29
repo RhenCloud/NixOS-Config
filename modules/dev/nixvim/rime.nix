@@ -73,7 +73,12 @@ let
       for f in "$out/lua/"*.so; do
         [ -f "$f" ] && patchelf --set-rpath "${pkgs.librime}/lib:${pkgs.luajit}/lib:${pkgs.stdenv.cc.cc.lib}/lib" "$f"
       done
-      rm -f "$out/lua/vim/version.lua"
+      # packages/vim 是给独立 luajit 进程用的 Neovim 标准库副本（vim.uri、vim.fs、
+      # vim.iter、vim.json …）。把它装进插件的 lua/ 会排在 $VIMRUNTIME 之前，
+      # 直接覆盖 Neovim 自己的同名模块；那副本已经过期，缺少 vim.uri_from_bufnr，
+      # 会让每次 LSP 附加都在 vim/lsp.lua 的 buf_attach_client 里抛 E5108。
+      # 插件运行时用的是真正的 Neovim 运行时，不需要这份副本。
+      rm -rf "$out/lua/vim"
     '';
 
     doCheck = false;
