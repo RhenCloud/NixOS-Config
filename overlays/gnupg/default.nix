@@ -37,6 +37,11 @@ final: prev: {
 
     configureFlags = (old.configureFlags or [ ]) ++ [ "--enable-maintainer-mode" ];
 
+    # fig2dev 在并行 make 下会 Broken pipe（doc/ 里 .fig -> .png/.pdf
+    # 规则竞态），CI 上大概率失败而本地偶尔能过。该版本的构建本来就
+    # 走自有二进制缓存，一次串行编译换稳定性是划算的。
+    enableParallelBuilding = false;
+
     # 上游 freepg 补丁已包含在源码包中；fix-libusb-include-path.patch 不适用于
     # snapshot（patch 的是生成的 configure，而这里由 autogen.sh 生成）。
     # tarball-release-version.patch：git snapshot 在非 git 环境下 autogen.sh 会标记为
