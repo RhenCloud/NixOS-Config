@@ -9,13 +9,13 @@
 }:
 
 let
-  version = "4.1.1";
+  version = "5.0.1";
 
   src = fetchFromGitHub {
     owner = "nutlope";
     repo = "aicommits";
     rev = "v${version}";
-    hash = "sha256-W3+nXPJm5sCBozM3ZhreD9AQql8y+L+qe34JWe8Volo=";
+    hash = "sha256-D55UAXMr9GQHnn0H5/zYM+osanLLCVO8aIVvU8AjrYE=";
   };
 in
 stdenv.mkDerivation {
@@ -26,7 +26,7 @@ stdenv.mkDerivation {
     pname = "aicommits-pnpm-deps";
     inherit version src;
     fetcherVersion = 4;
-    hash = "sha256-0Qtr9Ga7CgoRYiMKdEk8UQLSEHA2MZ17xrUkZdY4+uU=";
+    hash = "sha256-e3PQRDvA1lJT2wBK5C75kh/sMZjvbGRaDt9i1vMjxXs=";
   };
 
   nativeBuildInputs = [

@@ -10,7 +10,7 @@
 
 rustPlatform.buildRustPackage {
   pname = "herdr-reviewr";
-  version = "0.33.0";
+  version = "0.52.2";
 
   src = fetchFromGitHub {
     owner = "persiyanov";

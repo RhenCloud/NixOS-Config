@@ -6,7 +6,7 @@
 
 stdenvNoCC.mkDerivation {
   pname = "herdr-worktrunk";
-  version = "0.1.0";
+  version = "0.7.0";
 
   src = fetchFromGitHub {
     owner = "devashish2203";
