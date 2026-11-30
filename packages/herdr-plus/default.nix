@@ -4,7 +4,7 @@
   fetchFromGitHub,
 }:
 let
-  version = "0.1.16";
+  version = "0.1.24";
 in
 buildGoModule {
   pname = "herdr-plus";
@@ -14,7 +14,7 @@ buildGoModule {
     owner = "cloudmanic";
     repo = "herdr-plus";
     rev = "v${version}";
-    hash = "sha256-WWu83LMBB9V0OFF1g4qmIkoTqOgXgWeNynv4Fk84xas=";
+    hash = "sha256-2NnPlZSPBoZa22A02q/FQLm1a7+FH/tCzALZSpP5rkQ=";
   };
 
   vendorHash = "sha256-im2gPhLarMf1w/8rhxbOe9EhUdvseffukT9tqU4EEXI=";

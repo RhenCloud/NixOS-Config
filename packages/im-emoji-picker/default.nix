@@ -10,7 +10,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "im-emoji-picker";
-  version = "1.1.1-unstable-2026-01-03";
+  version = "nightly-build-unstable-2026-01-03";
 
   src = fetchFromGitHub {
     owner = "GaZaTu";

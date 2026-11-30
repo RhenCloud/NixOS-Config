@@ -6,7 +6,7 @@
 
 stdenvNoCC.mkDerivation {
   pname = "herdr-window-title-sync";
-  version = "0.1.0";
+  version = "0-unstable-2026-06-26";
 
   src = fetchFromGitHub {
     owner = "rjyo";
