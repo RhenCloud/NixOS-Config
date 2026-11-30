@@ -99,6 +99,7 @@ jobs:
             map (p: p.outPath) [
               pkgs.niri
               flake.inputs.niri.packages.${system}.xwayland-satellite-unstable
+              flake.inputs.noctalia-latest.packages.${system}.default
             ]'
           paths=$(nix eval --impure --json --expr "$expr" | jq -r '.[]')
           missing=0

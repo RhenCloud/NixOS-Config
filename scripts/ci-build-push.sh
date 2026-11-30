@@ -73,6 +73,10 @@ in
     pkgs.niri
     # 桌面实际用的是 niri-flake 的 unstable 版，不是 nixpkgs stable
     flake.inputs.niri.packages.${system}.xwayland-satellite-unstable
+    # noctalia v5：上游 CI 用 ccache 不推二进制，noctalia.cachix.org 是空缓存，
+    # 加上 inputs.nixpkgs.follows 使 drv hash 与上游不一致，永远只能自编译。
+    # 973 步 C++ 构建是 desktop 组的绝对瓶颈，收进 heavy-base 一次编译多处复用。
+    flake.inputs.noctalia-latest.packages.${system}.default
   ]
 EOF
       ;;
