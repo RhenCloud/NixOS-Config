@@ -23,12 +23,12 @@ final: prev: {
 
     # freepg snapshot 没有预生成的 configure，需要 autogen.sh 生成；
     # 且 audit-events.h / status-codes.h 等内置文件只在 maintainer mode 下生成。
-    # fig2dev + imagemagick：文档图（gnupg-module-overview.png 等）构建所需；
-    # 二者自身不依赖 gpgme/gnupg，无循环。
+    # 文档图（gnupg-module-overview.png 等）不构建：上游正式 tarball 里是
+    # 预生成产物，snapshot 里现场用 convert/fig2dev 生成纯粹是故障源
+    # （fig2dev 在 CI 上间歇性 Broken pipe，与并行无关），用户也根本不看。
+    # 见 postPatch 里的 BUILT_SOURCES 剔除；因此不需要 fig2dev/imagemagick。
     nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
       prev.autoreconfHook
-      prev.fig2dev
-      prev.imagemagick
     ];
 
     preConfigure = ''
@@ -36,11 +36,6 @@ final: prev: {
     '';
 
     configureFlags = (old.configureFlags or [ ]) ++ [ "--enable-maintainer-mode" ];
-
-    # fig2dev 在并行 make 下会 Broken pipe（doc/ 里 .fig -> .png/.pdf
-    # 规则竞态），CI 上大概率失败而本地偶尔能过。该版本的构建本来就
-    # 走自有二进制缓存，一次串行编译换稳定性是划算的。
-    enableParallelBuilding = false;
 
     # 上游 freepg 补丁已包含在源码包中；fix-libusb-include-path.patch 不适用于
     # snapshot（patch 的是生成的 configure，而这里由 autogen.sh 生成）。
@@ -52,8 +47,19 @@ final: prev: {
     # freepg 补丁 0028 已恢复 keyserver 默认回退（hkps://keyserver.ubuntu.com），
     # snapshot 中没有预生成的 configure，原 nixpkgs 针对 configure 的替换不适用。
     # 仅保留 pcsc 库路径修正（针对 scd/scdaemon.c）。
-    postPatch = prev.lib.optionalString (prev.stdenv.hostPlatform.isLinux) ''
-      sed -i 's,"libpcsclite\.so[^"]*","${prev.lib.getLib prev.pcsclite}/lib/libpcsclite.so",g' scd/scdaemon.c
-    '';
+    # doc/Makefile.am：把 4 个文档图从 BUILT_SOURCES 剔除，彻底避开
+    # fig2dev 现场生成步骤；保留 defsincdate/defs.inc（texinfo 手册构建需要）。
+    postPatch =
+      prev.lib.optionalString (prev.stdenv.hostPlatform.isLinux) ''
+        sed -i 's,"libpcsclite\.so[^"]*","${prev.lib.getLib prev.pcsclite}/lib/libpcsclite.so",g' scd/scdaemon.c
+      ''
+      + ''
+        sed -i '/^BUILT_SOURCES/,/defs\.inc/ {
+          s/gnupg-module-overview\.png//
+          s/gnupg-module-overview\.pdf//
+          s/gnupg-card-architecture\.png//
+          s/gnupg-card-architecture\.pdf//
+        }' doc/Makefile.am
+      '';
   });
 }
