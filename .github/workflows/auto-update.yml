@@ -3,8 +3,16 @@ name: Auto Update Packages
 # 每 12 小时升级 packages/* 自有包的版本，构建三个主机闭包 + 全部 flake 包，
 # 推二进制缓存，然后开 PR 并自动合并。
 #
+# 架构（与 publish-cache.yml 同款两段式）：
+#   bump    第一幕：nix-update 升级 + commit 到 auto/update 分支，产出精确 sha。
+#           必须单独先跑——bump 改变 packages/*，后续所有构建必须吃同一个
+#           commit，否则各组构建的不是同一份代码。
+#   base    预检/构建共享重依赖（niri、noctalia 等），未变时几十秒结束。
+#   build   matrix 扇出并行构建各主机与包组（fail-fast: false，单组失败
+#           不拖死其他组，成功的组照样推热缓存）。
+#   publish 闸门：只有 build 全绿才开 PR 并自动合并——这是自动合并唯一的闸门。
+#
 # 刻意不动 flake.lock：lock 更新由 update-flake-lock.yml 每周开 PR、人工合并。
-# 构建必须全绿才合并 —— 这是自动合并唯一的闸门。
 
 on:
   schedule:
@@ -13,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       dry-run:
-        description: "只报告可升级的包，不写回、不建 PR"
+        description: "只报告可升级的包，不写回、不建 PR、不构建"
         type: boolean
         default: false
 
@@ -33,11 +41,15 @@ env:
   BRANCH: auto/update
 
 jobs:
-  update:
-    name: Bump packages / build / publish
+  # ── 第一幕：升级版本并提交 ──────────────────────────────────
+  bump:
+    name: Bump versions and commit
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 60
     if: github.repository == 'RhenCloud/NixOS-Config'
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -47,63 +59,12 @@ jobs:
           # wallpapers submodule 是 1 GB 图包，构建完全用不到
           submodules: false
 
-      # ubuntu-latest 可用磁盘只有 ~20GB，预装的 dotnet/android/toolcache
-      # 与 docker 镜像占掉大半，先清掉再给 Nix store 腾地方
-      - name: Free disk space
-        run: |
-          set -euo pipefail
-          df -h / | tail -1
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-            /usr/local/share/powershell /opt/hostedtoolcache || true
-          docker image prune -af 2>/dev/null || true
-          df -h / | tail -1
-
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@main
         with:
           extra-conf: |
             experimental-features = nix-command flakes
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-            max-jobs = 4
-            cores = 4
-            keep-going = true
-            # 磁盘见底时 daemon 自动 GC 兜底；构建产物由 ci-build-push.sh
-            # 的 out-link gcroot 保护，不会被误回收
-            # 2 GiB / 6 GiB，nix.conf 只接受字面量
-            min-free = 2147483648
-            max-free = 6442450944
-
-      - name: Configure substituters
-        env:
-          ATTIC_KEY: ${{ vars.ATTIC_PUBLIC_KEY }}
-          CACHIX_KEY: ${{ vars.CACHIX_PUBLIC_KEY }}
-        run: |
-          set -euo pipefail
-          subs=(
-            # Attic 的 substituter 要带缓存名（/public），否则 401
-            https://cache.rhen.cloud/public
-            https://rhencloud.cachix.org
-            https://cache.nixos.org
-            https://nix-community.cachix.org
-            https://hyprland.cachix.org
-            https://niri.cachix.org
-            https://noctalia.cachix.org
-            https://vicinae.cachix.org
-          )
-          keys=(
-            # Attic 的公钥名 = 缓存名（public）
-            "public:${ATTIC_KEY}"
-            "rhencloud.cachix.org-1:${CACHIX_KEY}"
-            "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-            "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-            "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
-            "niri.cachix.org-1:W5oeOxxT1APmUFFJ9YlNYLwdSXL2Nmq1uvgrh5W6Fh0="
-          )
-          {
-            printf 'substituters = %s\n' "${subs[*]}"
-            printf 'trusted-public-keys = %s\n' "${keys[*]}"
-          } | sudo tee -a /etc/nix/nix.conf >/dev/null
-          sudo systemctl restart nix-daemon
 
       - name: Setup sops age key
         env:
@@ -125,39 +86,6 @@ jobs:
           DRY_RUN: ${{ inputs.dry-run && '1' || '0' }}
         run: ./scripts/auto-update.sh
 
-      - name: Install cache clients
-        run: |
-          set -euo pipefail
-          # attic / cachix 都装上，ci-build-push.sh 按 token 是否存在二选一
-          nix profile install nixpkgs#attic-client nixpkgs#cachix
-
-      - name: Login to binary cache
-        env:
-          ATTIC_PUSH_TOKEN: ${{ secrets.ATTIC_PUSH_TOKEN }}
-        run: |
-          set -euo pipefail
-          if [ -n "$ATTIC_PUSH_TOKEN" ]; then
-            attic login rhen "$ATTIC_SERVER" "$ATTIC_PUSH_TOKEN"
-          else
-            echo "ATTIC_PUSH_TOKEN 未设置，推送将回落到 cachix push rhencloud"
-          fi
-
-      # 三台主机闭包 + 全部包一次性构建会把 runner 磁盘占满（此前失败原因），
-      # 改为逐组构建 → 推送 → 清理本地 store，后续组的共享依赖从缓存取回。
-      - name: Build, push and clean per target
-        env:
-          ATTIC_PUSH_TOKEN: ${{ secrets.ATTIC_PUSH_TOKEN }}
-        run: |
-          set -euo pipefail
-          for target in \
-            host:nixos-desktop \
-            host:yc-hk-1 \
-            host:nixos-homeserver \
-            flake-packages \
-            overlay-packages; do
-            ./scripts/ci-build-push.sh "$target"
-          done
-
       - name: Commit to auto branch
         id: commit
         if: inputs.dry-run != true
@@ -170,16 +98,198 @@ jobs:
           if git diff --cached --quiet; then
             echo "没有需要提交的版本变化"
             echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git checkout -B "$BRANCH"
           git commit -m "chore(auto): bump self-packaged package versions"
           git push -f origin "$BRANCH"
           echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           git show --stat --oneline HEAD >> "$GITHUB_STEP_SUMMARY"
 
+  # ── 第二幕：构建共享重依赖（复用 bump 产出的精确 sha）────────
+  # 注意预检的是重依赖本体；它们与 packages/* 无关，bump 不影响命中。
+  base:
+    name: Build shared heavy deps
+    needs: bump
+    # 无版本变化时无需构建任何东西
+    if: needs.bump.outputs.changed == 'true' && github.repository == 'RhenCloud/NixOS-Config'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    outputs:
+      needed: ${{ steps.precheck.outputs.needed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.bump.outputs.sha }}
+          submodules: false
+
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/powershell /opt/hostedtoolcache || true
+          docker image prune -af 2>/dev/null || true
+          df -h / | tail -1
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+        with:
+          extra-conf: |
+            experimental-features = nix-command flakes
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+            # 外部 cachix 不值得配置：noctalia.cachix.org 是空缓存，
+            # 其余输入全部 follows 使 drv hash 与上游不一致（实测贡献为零）。
+            # nix.conf 无续行语法且重复键行为分叉，一律单行书写。
+            extra-substituters = https://cache.rhen.cloud/public
+            extra-trusted-public-keys = public:${{ vars.ATTIC_PUBLIC_KEY }}
+            max-jobs = 4
+            cores = 4
+            keep-going = true
+            min-free = 2147483648
+            max-free = 6442450944
+
+      # 水位预检：求值出重依赖的 outPath，逐个查 attic 是否已有 narinfo。
+      # 全部命中 → needed=false，跳过编译；任一缺失 → 全量构建该组。
+      - name: Precheck cache coverage
+        id: precheck
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2016  # ${system} 是 Nix 表达式变量，不是 shell 变量
+          expr='let
+            flake = builtins.getFlake (toString ./.);
+            pkgs = flake.nixosConfigurations.nixos-desktop.pkgs;
+            system = pkgs.stdenv.hostPlatform.system;
+          in
+            map (p: p.outPath) [
+              pkgs.niri
+              flake.inputs.niri.packages.${system}.xwayland-satellite-unstable
+              flake.inputs.noctalia-latest.packages.${system}.default
+            ]'
+          paths=$(nix eval --impure --json --expr "$expr" | jq -r '.[]')
+          missing=0
+          for p in $paths; do
+            hash=$(basename "$p" | cut -d- -f1)
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 \
+              "https://cache.rhen.cloud/public/${hash}.narinfo")
+            echo "$code  $p"
+            [ "$code" = 200 ] || missing=1
+          done
+          if [ "$missing" = 0 ]; then
+            echo "全部重依赖已在缓存中，跳过编译"
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "有重依赖缺失，需要编译"
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install and login Attic
+        if: steps.precheck.outputs.needed == 'true'
+        shell: bash
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          nix profile install nixpkgs#attic-client
+          attic login rhen "$ATTIC_SERVER" "$ATTIC_TOKEN"
+
+      - name: Build and push heavy deps
+        if: steps.precheck.outputs.needed == 'true'
+        shell: bash
+        env:
+          ATTIC_PUSH_TOKEN: ${{ secrets.ATTIC_PUSH_TOKEN }}
+        run: ./scripts/ci-build-push.sh heavy-base
+
+  # ── 第三幕：matrix 扇出并行构建 ──────────────────────────────
+  build:
+    name: ${{ matrix.target }}
+    needs: [bump, base]
+    if: needs.bump.outputs.changed == 'true' && github.repository == 'RhenCloud/NixOS-Config'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      # 推送入带宽有限，先保守限 2 并发；观察稳定后可放开
+      max-parallel: 2
+      matrix:
+        target:
+          - host:nixos-desktop
+          - host:yc-hk-1
+          - host:nixos-homeserver
+          - flake-packages
+          - overlay-packages
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.bump.outputs.sha }}
+          submodules: false
+
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/powershell /opt/hostedtoolcache || true
+          docker image prune -af 2>/dev/null || true
+          df -h / | tail -1
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+        with:
+          extra-conf: |
+            experimental-features = nix-command flakes
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+            extra-substituters = https://cache.rhen.cloud/public
+            extra-trusted-public-keys = public:${{ vars.ATTIC_PUBLIC_KEY }}
+            max-jobs = 4
+            cores = 4
+            keep-going = true
+            min-free = 2147483648
+            max-free = 6442450944
+
+      - name: Install and login Attic
+        shell: bash
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          nix profile install nixpkgs#attic-client
+          attic login rhen "$ATTIC_SERVER" "$ATTIC_TOKEN"
+
+      # 每组流程：nix build（gcroot 保护）→ push 闭包 → 清理本地 store，
+      # 磁盘峰值只相当于单组闭包大小。
+      - name: Build, push and clean
+        shell: bash
+        env:
+          ATTIC_PUSH_TOKEN: ${{ secrets.ATTIC_PUSH_TOKEN }}
+        run: ./scripts/ci-build-push.sh "${{ matrix.target }}"
+
+  # ── 闸门：构建全绿才开 PR 并自动合并 ────────────────────────
+  publish:
+    name: Open PR and merge
+    needs: [bump, base, build]
+    if: always() && needs.bump.outputs.changed == 'true' && github.repository == 'RhenCloud/NixOS-Config'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Gate on build results
+        run: |
+          echo "base:  ${{ needs.base.result }}"
+          echo "build: ${{ needs.build.result }}"
+          if [ "${{ needs.base.result }}" != "success" ] || [ "${{ needs.build.result }}" != "success" ]; then
+            echo "::error::构建未全绿，不创建 PR。auto/update 分支已推送，修复后重跑即可。"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          submodules: false
+
       - name: Open / update PR and merge
-        if: steps.commit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -189,9 +299,9 @@ jobs:
             echo "Automated version bumps for \`packages/*\`, produced by"
             echo "\`.github/workflows/auto-update.yml\`."
             echo
-            echo "All three host closures and every flake package built"
-            echo "successfully before this PR was opened, and the resulting"
-            echo "store paths were pushed to the binary cache."
+            echo "All host closures and flake packages built successfully"
+            echo "before this PR was opened, and the resulting store paths"
+            echo "were pushed to the binary cache."
             echo
             echo "\`flake.lock\` is intentionally untouched: lock updates go"
             echo "through \`update-flake-lock.yml\` and require manual review."
@@ -205,5 +315,4 @@ jobs:
               --body-file "$body" \
               --label dependencies
           fi
-          # 前面的 Build every target 已全绿，这里直接合并
           gh pr merge "$BRANCH" --squash --delete-branch
