@@ -63,22 +63,14 @@ jobs:
         with:
           extra-conf: |
             experimental-features = nix-command flakes
-            # 构建时优先复用已有缓存，少重编
-            # 外部 cachix 可命中未打 patch 的原包（noctalia 等大件直接免编译）
-            # nix.conf 不支持续行，但列表项配置允许重复赋值（后续行追加到列表），
-            # 按每条一行写以兼顾 yamllint 行长限制。
+            # 构建时优先复用已有缓存，少重编。外部 cachix 不值得配置：
+            # noctalia.cachix.org 是空缓存，其余输入全部 inputs.nixpkgs.follows
+            # 使 drv hash 与上游不一致——实测 round-4 桌面组 5860 条 copying
+            # 全来自 cache.nixos.org，外部 cachix 贡献为零。
+            # nix.conf 无续行语法、重复键行为在 cppnix/Lix 间分叉（覆盖 vs 追加），
+            # 因此 substituters/keys 一律单行书写。
             extra-substituters = https://cache.rhen.cloud/public
-            extra-substituters = https://hyprland.cachix.org
-            extra-substituters = https://nix-community.cachix.org
-            extra-substituters = https://noctalia.cachix.org
-            extra-substituters = https://niri.cachix.org
-            extra-substituters = https://vicinae.cachix.org
             extra-trusted-public-keys = public:${{ vars.ATTIC_PUBLIC_KEY }}
-            extra-trusted-public-keys = hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc=
-            extra-trusted-public-keys = nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
-            extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
-            extra-trusted-public-keys = niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964=
-            extra-trusted-public-keys = vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=
             # 磁盘见底时自动 GC 兜底；构建产物由 out-link gcroot 保护
             min-free = 2147483648
             max-free = 6442450944
@@ -175,17 +167,7 @@ jobs:
           extra-conf: |
             experimental-features = nix-command flakes
             extra-substituters = https://cache.rhen.cloud/public
-            extra-substituters = https://hyprland.cachix.org
-            extra-substituters = https://nix-community.cachix.org
-            extra-substituters = https://noctalia.cachix.org
-            extra-substituters = https://niri.cachix.org
-            extra-substituters = https://vicinae.cachix.org
             extra-trusted-public-keys = public:${{ vars.ATTIC_PUBLIC_KEY }}
-            extra-trusted-public-keys = hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc=
-            extra-trusted-public-keys = nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
-            extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
-            extra-trusted-public-keys = niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964=
-            extra-trusted-public-keys = vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=
             min-free = 2147483648
             max-free = 6442450944
 
