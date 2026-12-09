@@ -35,6 +35,7 @@
   config = lib.mkIf config.rhen.herdr.enable {
     home.packages = [
       inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
+      pkgs.herdr-core
       inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.herdr-helpers
     ]
     ++ (map (p: p.package) (lib.attrValues config.rhen.herdrPlugins));

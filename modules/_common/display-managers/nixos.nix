@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 with lib;
@@ -83,7 +84,7 @@ in
           Theme.CursorTheme = "BreezeX-RosePine-Linux";
         };
       };
-      defaultSession = "niri";
+      defaultSession = "umbriel";
       autoLogin = {
         enable = true;
         user = "rhencloud";
@@ -92,6 +93,7 @@ in
 
     services.displayManager.sessionPackages = with pkgs; [
       niri
+      inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
 
     environment.systemPackages = with pkgs; [

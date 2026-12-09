@@ -76,7 +76,7 @@ in
             dev_name = "swnet-cn";
             enable_encryption = true;
             enable_ipv6 = true;
-            mtu = 1300;
+            mtu = 1400;
             latency_first = false;
             enable_exit_node = false;
             no_tun = false;
@@ -125,7 +125,7 @@ in
             dev_name = "rhenet";
             enable_encryption = true;
             enable_ipv6 = true;
-            mtu = 1300;
+            mtu = 1400;
             latency_first = false;
             enable_exit_node = false;
             no_tun = false;

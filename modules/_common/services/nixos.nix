@@ -12,8 +12,10 @@ in
   options.rhen.services.enable = mkEnableOption "system services";
 
   config = mkIf cfg.enable {
+    # honk 与 mihomo 均为透明代理，同时启用必然冲突；启用 honk 时默认关闭 mihomo，
+    # 仍可用 mkForce 覆盖（不建议）。
     rhen.services.mihomo = {
-      enable = true;
+      enable = mkDefault (!config.rhen.services.honk.enable);
       ebpf = true;
       extraListeners = [
         {
@@ -44,7 +46,7 @@ in
 
     services = {
       mihomo = {
-        enable = true;
+        enable = mkDefault (!config.rhen.services.honk.enable);
         configFile = "/etc/mihomo/config.yaml";
         tunMode = true;
         webui = pkgs.metacubexd;

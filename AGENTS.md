@@ -143,7 +143,7 @@ flake-schemas = {
 
 - 主用户：`rhencloud`。系统 shell 的自动 fish 切换仅作用于主用户，其他用户保持其显式 shell。
 - 频道：`nixos-unstable`。
-- `stateVersion`：`26.11`。
+- `stateVersion`：`27.05`。
 - 窗口管理器：Hyprland、Niri、Mango。
 - 主题：Dracula（由 `modules/desktop/theme/` 手写实现 GTK/Qt/Kvantum/KDE 联动，未使用 Stylix）。
 - Nix 格式化：nixfmt-rfc-style（`nixfmt`）。

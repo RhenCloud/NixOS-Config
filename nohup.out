@@ -1,0 +1,97 @@
+23:41:51.439 [[32mINF[0m] [[34mfdlimit[0m] RLIMIT_NOFILE soft limit raised 1024 -> 524288
+23:41:51.441 [[32mINF[0m] [[34mclipboard[0m] loaded 101 persisted clipboard entries
+23:41:51.441 [[32mINF[0m] [[34mconfig[0m] loading /home/rhencloud/.local/state/noctalia/settings.toml
+23:41:51.443 [[32mINF[0m] [[34mplugins[0m] loaded plugin 'noctalia/kaomoji' (1 entries) from /home/rhencloud/.local/state/noctalia/plugins/materialized/official/kaomoji
+23:41:51.443 [[32mINF[0m] [[34mplugins[0m] loaded plugin 'noctalia/translator' (1 entries) from /home/rhencloud/.local/state/noctalia/plugins/materialized/official/translator
+23:41:51.445 [[32mINF[0m] [[34mplugins[0m] loaded plugin 'h465855hgg/lyrics' (4 entries) from /home/rhencloud/.local/state/noctalia/plugins/materialized/community/lyrics
+23:41:51.445 [[32mINF[0m] [[34mplugins[0m] loaded plugin 'whyoolw/sharednd' (1 entries) from /home/rhencloud/.local/state/noctalia/plugins/materialized/community/sharednd
+23:41:51.445 [[32mINF[0m] [[34mplugins[0m] loaded plugin 'yocraft/web-launcher' (1 entries) from /home/rhencloud/.local/state/noctalia/plugins/materialized/community/web-launcher
+23:41:51.446 [[33mWRN[0m] [[34mconfig[0m] shell.panel.wallpaper_placement: unknown value "centered"
+23:41:51.446 [[33mWRN[0m] [[34mconfig[0m] shell.panel.session_placement: unknown value "centered"
+23:41:51.446 [[33mWRN[0m] [[34mconfig[0m] widget.cat: unrecognized widget type "noctalia/bongocat:cat"
+23:41:51.446 [[33mWRN[0m] [[34mconfig[0m] plugin_settings.avivbintangaringga/nix-monitor: no loaded plugin with this id
+23:41:51.446 [[33mWRN[0m] [[34mconfig[0m] plugin_settings.cleboost/zed-provider: no loaded plugin with this id
+23:41:51.446 [[33mWRN[0m] [[34mconfig[0m] plugin_settings.h465855hgg/lyrics.cue_text: unknown setting
+23:41:51.471 [[32mINF[0m] [[34mconfig[0m] 1 bar(s) defined
+23:41:51.471 [[32mINF[0m] [[34mconfig[0m] bar order: default
+23:41:51.471 [[32mINF[0m] [[34mconfig[0m] idle behaviors=3
+23:41:51.471 [[32mINF[0m] [[34mconfig[0m] hooks kinds with commands=0
+23:41:51.475 [[32mINF[0m] [[34mthumbnail[0m] spawned 4 decode worker(s)
+23:41:51.487 [[32mINF[0m] [[34mapp[0m] noctalia v5.0.0
+23:41:51.505 [[32mINF[0m] [[34mi18n[0m] language: zh-Hans (from zh-CN)
+23:41:51.506 [[32mINF[0m] [[34mseat[0m] keyboard: bound
+23:41:51.506 [[32mINF[0m] [[34mseat[0m] pointer: bound
+23:41:51.506 [[32mINF[0m] [[34mseat[0m] pointer: cursor-shape-v1 available
+23:41:51.506 [[32mINF[0m] [[34mwayland[0m] connected compositor=yes shm=yes layer-shell=yes xdg-shell=yes xdg-output=yes ext-workspace=yes kde-vd=no dwl-ipc=no session-lock=yes fractional-scale=yes gamma-control=yes outputs=1
+23:41:51.506 [[32mINF[0m] [[34mwayland[0m] output HDMI-A-1 global=44 wl_scale=1 detected_fractional_scale=1.000 logical=1920x1080 mode=1920x1080 orientation=normal desc="Xiaomi Corporation - A22FAB-RA - HDMI-A-1"
+23:41:51.506 [[32mINF[0m] [[34mworkspace[0m] workspace backend=ext-workspace
+23:41:51.596 [[32mINF[0m] [[34mgl[0m] requesting robust EGL contexts with NVIDIA video-memory purge reset notification
+23:41:51.611 [[32mINF[0m] [[34mgl[0m] initialized EGL 1.5 with shared root context
+23:41:51.611 [[32mINF[0m] [[34mtext-input[0m] text-input-v3 bound
+23:41:51.611 [[32mINF[0m] [[34mapp[0m] distro: NixOS 26.11 (Zokor)
+23:41:51.612 [[32mINF[0m] [[34msysmon[0m] detected stats sources: cpu=/proc/stat memory=/proc/meminfo network=/proc/net/dev (7 active) load=/proc/loadavg disk=statvfs
+23:41:51.614 [[32mINF[0m] [[34msysmon[0m] detected CPU temperature source: hwmon:coretemp label="Package id 0" /sys/class/hwmon/hwmon2/temp1_input (38C)
+23:41:51.614 [[32mINF[0m] [[34msysmon[0m] detected GPU temperature source: unavailable; NVML-only mode active; NVML unavailable
+23:41:51.614 [[32mINF[0m] [[34msysmon[0m] detected GPU usage source: unavailable
+23:41:51.614 [[32mINF[0m] [[34msysmon[0m] detected GPU VRAM source: unavailable
+23:41:51.614 [[32mINF[0m] [[34mapp[0m] system monitor service active
+23:41:51.615 [[32mINF[0m] [[34mapp[0m] connected to system bus
+23:41:51.616 [[32mINF[0m] [[34mapp[0m] logind sleep monitor active
+23:41:51.616 [[32mINF[0m] [[34mapp[0m] accounts service disabled: [org.freedesktop.DBus.Error.ServiceUnknown] The name org.freedesktop.Accounts was not provided by any .service files
+23:41:51.616 [[32mINF[0m] [[34mapp[0m] power profiles service active (state loading asynchronously)
+23:41:51.618 [[33mWRN[0m] [[34mupower[0m] GetDisplayDevice failed: [org.freedesktop.DBus.Error.ServiceUnknown] The name org.freedesktop.UPower was not provided by any .service files
+23:41:51.619 [[33mWRN[0m] [[34mupower[0m] EnumerateDevices failed: [org.freedesktop.DBus.Error.ServiceUnknown] The name org.freedesktop.UPower was not provided by any .service files
+23:41:51.619 [[32mINF[0m] [[34mupower[0m] connected (no system battery present)
+23:41:51.620 [[32mINF[0m] [[34mapp[0m] network service active
+23:41:51.648 [[32mINF[0m] [[34mnetwork[0m] registered NetworkManager secret agent as org.noctalia.SecretAgent
+23:41:51.649 [[32mINF[0m] [[34mapp[0m] bluetooth service active
+23:41:51.651 [[32mINF[0m] [[34mbluetooth[0m] registered BlueZ agent at /org/noctalia/BluetoothAgent
+23:41:51.657 [[32mINF[0m] [[34mpipewire[0m] connected (version 1.6.11)
+23:41:51.660 [[32mINF[0m] [[34mwireplumber[0m] connected; loading mixer-api / default-nodes-api modules
+23:41:51.661 [[32mINF[0m] [[34msound[0m] loaded sound "volume-change" from /nix/store/7m2vvw3w0zapl0k5rhnnz30zv979jfmz-noctalia-5.0.0/share/noctalia/assets/sounds/volume-change.wav
+23:41:51.662 [[32mINF[0m] [[34msound[0m] loaded sound "notification" from /nix/store/7m2vvw3w0zapl0k5rhnnz30zv979jfmz-noctalia-5.0.0/share/noctalia/assets/sounds/notification.wav
+23:41:51.662 [[32mINF[0m] [[34mapp[0m] connected to session bus
+23:41:51.663 [[32mINF[0m] [[34mapp[0m] debug service active on dev.noctalia.Debug
+23:41:51.663 [[32mINF[0m] [[34mapp[0m] mpris discovery active
+23:41:51.664 [[32mINF[0m] [[34mapp[0m] listening on org.freedesktop.Notifications
+23:41:51.664 [[32mINF[0m] [[34mlocation[0m] loaded cached location
+23:41:51.665 [[32mINF[0m] [[34mweather[0m] loaded cached weather data
+23:41:51.852 [[32mINF[0m] [[34mplugins[0m] loaded plugin 'noctalia/kaomoji' (1 entries) from /home/rhencloud/.local/state/noctalia/plugins/materialized/official/kaomoji
+23:41:51.852 [[32mINF[0m] [[34mplugins[0m] loaded plugin 'noctalia/translator' (1 entries) from /home/rhencloud/.local/state/noctalia/plugins/materialized/official/translator
+23:41:51.854 [[32mINF[0m] [[34mplugins[0m] loaded plugin 'h465855hgg/lyrics' (4 entries) from /home/rhencloud/.local/state/noctalia/plugins/materialized/community/lyrics
+23:41:51.854 [[32mINF[0m] [[34mplugins[0m] loaded plugin 'whyoolw/sharednd' (1 entries) from /home/rhencloud/.local/state/noctalia/plugins/materialized/community/sharednd
+23:41:51.854 [[32mINF[0m] [[34mplugins[0m] loaded plugin 'yocraft/web-launcher' (1 entries) from /home/rhencloud/.local/state/noctalia/plugins/materialized/community/web-launcher
+23:41:51.888 [[32mINF[0m] [[34mrender[0m] EGL vendor="NVIDIA" version="1.5" APIs="OpenGL_ES OpenGL"
+23:41:51.888 [[32mINF[0m] [[34mrender[0m] OpenGL ES vendor="NVIDIA Corporation" renderer="NVIDIA GeForce GTX 1070/PCIe/SSE2" version="OpenGL ES 3.2 NVIDIA 580.196.07"
+23:41:51.888 [[32mINF[0m] [[34mrender[0m] graphics reset status polling enabled
+23:41:51.907 [[32mINF[0m] [[34mbackdrop[0m] disabled in config
+23:41:51.909 [[32mINF[0m] [[34mlogind[0m] logind session lock monitor active (/org/freedesktop/login1/session/_32)
+23:41:51.909 [[32mINF[0m] [[34mclipboard[0m] clipboard service bound via ext_data_control_manager_v1
+23:41:52.016 [[32mINF[0m] [[34mfile-watcher[0m] watching '/home/rhencloud/.local/state/noctalia/plugins/materialized/official/kaomoji/kaomoji.luau' (id 1)
+23:41:52.016 [[32mINF[0m] [[34mfile-watcher[0m] watching '/home/rhencloud/.local/state/noctalia/plugins/materialized/official/translator/translator.luau' (id 2)
+23:41:52.016 [[32mINF[0m] [[34mfile-watcher[0m] watching '/home/rhencloud/.local/state/noctalia/plugins/materialized/community/web-launcher/launcher.luau' (id 3)
+23:41:52.018 [[32mINF[0m] [[34mscreensaver[0m] logind idle inhibit monitor active
+23:41:52.019 [[32mINF[0m] [[34mdock[0m] dock disabled in config
+23:41:52.019 [[32mINF[0m] [[34mwallpaper[0m] creating on HDMI-A-1 (Xiaomi Corporation - A22FAB-RA - HDMI-A-1), path=/home/rhencloud/Pictures/Wallpapers/anime_station_train_girl.webp
+23:41:52.019 [[32mINF[0m] [[34mbar[0m] creating #0 "default" on HDMI-A-1 (Xiaomi Corporation - A22FAB-RA - HDMI-A-1), thickness=34 position=top reserve_space=true exclusive_zone=34
+23:41:52.019 [[33mWRN[0m] [[34mshell[0m] widget factory: unknown widget "cat"
+23:41:52.020 [[32mINF[0m] [[34mfile-watcher[0m] watching '/home/rhencloud/.local/state/noctalia/plugins/materialized/community/lyrics/lyrics_service.luau' (id 4)
+23:41:52.020 [[32mINF[0m] [[34mplugin-service[0m] started service 'h465855hgg/lyrics:service'
+23:41:52.020 [[32mINF[0m] [[34mfile-watcher[0m] watching '/home/rhencloud/.local/state/noctalia/plugins/materialized/community/sharednd/service.luau' (id 5)
+23:41:52.020 [[32mINF[0m] [[34mplugin-service[0m] started service 'whyoolw/sharednd:service'
+23:41:52.020 [[32mINF[0m] [[34mapp[0m] IPC socket at /run/user/1000/noctalia-wayland-1.sock
+23:41:52.021 [[32mINF[0m] [[34mdmenu[0m] listening on /run/user/1000/noctalia-dmenu-wayland-1.sock
+23:41:52.021 [[32mINF[0m] [[34mtelemetry[0m] telemetry disabled
+23:41:52.030 [[32mINF[0m] [[34mseat[0m] keyboard: keymap loaded
+23:41:52.674 [[32mINF[0m] [[34mtexcache[0m] uploaded /home/rhencloud/Pictures/Wallpapers/anime_station_train_girl.webp
+23:41:52.692 [[32mINF[0m] [[34mfile-watcher[0m] watching '/home/rhencloud/.local/state/noctalia/plugins/materialized/community/lyrics/lyrics.luau' (id 6)
+23:41:52.854 [[33mWRN[0m] [[34mplugins[0m] update 'community': kept previous 'h465855hgg/lyrics' export; new version targets plugin API 52 (supported range 3-3)
+23:41:52.854 [[32mINF[0m] [[34mplugins[0m] source 'community' already up to date
+23:41:52.854 [[33mWRN[0m] [[34mplugins[0m] update 'official': export 'h465855hgg/lyrics' failed: manifest id 'noctalia/lyrics' does not match requested id
+23:41:52.950 [[32mINF[0m] [[34mscript-runtime[0m] sharednd: sharing started, DND enabled
+23:41:53.032 [[33mWRN[0m] [[34mapp[0m] polkit agent disabled: GDBus.Error:org.freedesktop.PolicyKit1.Error.Failed: An authentication agent already exists for the given subject
+23:41:53.036 [[32mINF[0m] [[34mwireplumber[0m] mixer-api ready
+23:41:53.036 [[32mINF[0m] [[34mwireplumber[0m] default-nodes-api ready
+23:41:54.039 [[33mWRN[0m] [[34mbluetooth[0m] Device.Connect failed /org/bluez/hci0/dev_2C_FD_B3_75_6A_98: [org.bluez.Error.InProgress] br-connection-busy
+23:41:57.985 [[32mINF[0m] [[34mapp[0m] shutdown
+23:41:57.994 [[32mINF[0m] [[34mtexcache[0m] evicted /home/rhencloud/Pictures/Wallpapers/anime_station_train_girl.webp

@@ -51,6 +51,19 @@ creation_rules:
           - *admin
         age:
           - *homeserver
+  - path_regex: secrets/honk\.yaml$
+    # honk.yaml 是 YAML 外壳，敏感内容在多行字符串内部，无法按 key 细粒度加密，
+    # 因此整体加密（不设 encrypted_regex）。
+    key_groups:
+      - pgp:
+          - *admin
+        age:
+          - *desktop
+          - *yc-hk-1
+          - *yc-hk-1-host
+          - *homeserver
+          - *homeserver-user
+          - *rhencloud
   - path_regex: secrets/mihomo\.yaml$
     encrypted_regex: '(^url$|password|uuid|secret|token|key|auth|servername|sni$|(^|[-_])server$)'
     key_groups:

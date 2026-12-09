@@ -184,7 +184,7 @@ in
           AddKeysToAgent no
 
           Host yc-hk-1
-              HostName 207.57.127.54
+              HostName 85.189.59.172
               Port 22222
               User rhencloud
 
@@ -212,12 +212,12 @@ in
       mode = "0644";
       content = ''
         Host tc-discourse
-            HostName 207.57.127.54
+            HostName 85.189.59.172
             Port 22222
             User rhencloud
 
         Host bee-hk-1
-            HostName 207.57.127.54
+            HostName 85.189.59.172
             Port 22222
             User rhencloud
 
@@ -226,7 +226,7 @@ in
             User root
 
         Host yc-hk-1
-            HostName 207.57.127.54
+            HostName 85.189.59.172
             User rhencloud
             Port 22222
       '';

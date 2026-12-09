@@ -555,17 +555,30 @@ mkIf config.rhen.nixvim.enable {
     }
 
     # ── Buffer 导航（不占用 <Tab>，保留 <C-i> 跳跃前进）────
+    # 与 bufferline.nvim 联动：直接操纵页签顺序
     {
       mode = "n";
       key = "]b";
-      action = "<cmd>bnext<CR>";
+      action = "<cmd>BufferLineCycleNext<CR>";
       options.desc = "下一个 buffer";
     }
     {
       mode = "n";
       key = "[b";
-      action = "<cmd>bprevious<CR>";
+      action = "<cmd>BufferLineCyclePrev<CR>";
       options.desc = "上一个 buffer";
+    }
+    {
+      mode = "n";
+      key = "]B";
+      action = "<cmd>BufferLineMoveNext<CR>";
+      options.desc = "把当前 buffer 页签右移";
+    }
+    {
+      mode = "n";
+      key = "[B";
+      action = "<cmd>BufferLineMovePrev<CR>";
+      options.desc = "把当前 buffer 页签左移";
     }
     {
       mode = "n";
@@ -576,8 +589,32 @@ mkIf config.rhen.nixvim.enable {
     {
       mode = "n";
       key = "<leader>bo";
-      action = "<cmd>%bdelete|edit#|bdelete#<CR>";
+      action = "<cmd>BufferLineCloseOthers<CR>";
       options.desc = "关闭其他 buffer";
+    }
+    {
+      mode = "n";
+      key = "<leader>bp";
+      action = "<cmd>BufferLinePick<CR>";
+      options.desc = "快速跳转页签（按字母）";
+    }
+    {
+      mode = "n";
+      key = "<leader>bP";
+      action = "<cmd>BufferLineTogglePin<CR>";
+      options.desc = "固定/取消固定当前页签";
+    }
+    {
+      mode = "n";
+      key = "<leader>bl";
+      action = "<cmd>BufferLineCloseRight<CR>";
+      options.desc = "关闭右侧全部 buffer";
+    }
+    {
+      mode = "n";
+      key = "<leader>bh";
+      action = "<cmd>BufferLineCloseLeft<CR>";
+      options.desc = "关闭左侧全部 buffer";
     }
 
     # ── snacks.picker 键位 ──────────────────────────────

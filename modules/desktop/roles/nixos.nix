@@ -22,7 +22,9 @@
       desktopPackages.enable = true;
       gnome.enable = false;
       hyprland.enable = true;
-      umbriel.enable = false;
+      umbriel.enable = true;
+      luciole.enable = true;
+      grabit.enable = true;
       mangowm.enable = true;
       thunar.enable = true;
       nemo.enable = true;

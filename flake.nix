@@ -64,7 +64,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     noctalia-latest = {
-      url = "github:noctalia-dev/noctalia-shell/v5.0.0-beta.3";
+      url = "github:noctalia-dev/noctalia-shell/v5.6.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     caelestia-shell = {
@@ -75,10 +75,24 @@
       url = "github:noctalia-dev/umbriel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    luciole = {
+      url = "github:noctalia-dev/luciole";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    grabit = {
+      # wayland 版 ShareX：截图/录屏/OCR/上传，明确支持 umbriel
+      url = "github:Creationsss/grabit";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     piri = {
       url = "github:RhenCloud/piri";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.rust-overlay.follows = "rust-overlay";
+    };
+    umbra = {
+      # Umbriel 合成器的插件守护进程，piri 的姊妹项目
+      url = "github:RhenCloud/umbra";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     aagl = {
       url = "github:ezKEa/aagl-gtk-on-nix";

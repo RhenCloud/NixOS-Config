@@ -1,15 +1,18 @@
 # Umbriel 的配置会在修改后自动重新加载。
 # 完整选项说明见 https://docs.noctalia.dev/umbriel/
+# 按键与行为尽量对齐 modules/desktop/niri/ 的 niri 体验。
 
 [general]
 autostart = [
   "noctalia",
   "udiskie",
-  "waypaper --restore",
+  # "waypaper --restore",
   "clipse -listen",
-  "kitty --class musicfox sh -c musicfox",
+  # "kitty --class musicfox sh -c musicfox",
   "fcitx5 -d",
   "flameshot",
+  # umbra 插件守护进程（fcitx5 自动切换 / sleepy 上报）
+  "umbra daemon",
   "wl-paste --type text --watch cliphist store",
   "wl-paste --type image --watch cliphist store",
   "systemctl --user start hyprpolkitagent.service",
@@ -19,7 +22,37 @@ show_cheatsheet = true
 focus_on_activate = false
 
 [environment]
+# 与 niri env.kdl 保持一致
 NIXOS_OZONE_WL = "1"
+LANG = "zh_CN.UTF-8"
+LC_CTYPE = "zh_CN.UTF-8"
+LC_NUMERIC = "zh_CN.UTF-8"
+LC_TIME = "zh_CN.UTF-8"
+LC_COLLATE = "zh_CN.UTF-8"
+LC_MONETARY = "zh_CN.UTF-8"
+LC_MESSAGES = "zh_CN.UTF-8"
+LC_PAPER = "zh_CN.UTF-8"
+LC_NAME = "zh_CN.UTF-8"
+LC_ADDRESS = "zh_CN.UTF-8"
+LC_TELEPHONE = "zh_CN.UTF-8"
+LC_MEASUREMENT = "zh_CN.UTF-8"
+LC_IDENTIFICATION = "zh_CN.UTF-8"
+
+GTK_IM_MODULE = "fcitx"
+QT_IM_MODULE = "fcitx"
+XMODIFIERS = "@im=fcitx"
+INPUT_METHOD = "fcitx"
+SDL_IM_MODULE = "fcitx"
+GLFW_IM_MODULE = "fcitx"
+
+MOZ_ENABLE_WAYLAND = "1"
+QT_QPA_PLATFORMTHEME = "gtk3"
+ELECTRON_OZONE_PLATFORM_HINT = "auto"
+
+# 输出配置对齐 niri config.kdl
+[output.HDMI-A-1]
+mode = "1920x1080@75"
+focus_at_startup = true
 
 [workspaces]
 back_and_forth = true
@@ -28,7 +61,8 @@ empty_above = true
 [appearance]
 prefer_no_csd = true
 border_width = 3
-corner_radius = 10
+# niri 窗口规则使用 20 的圆角
+corner_radius = 20
 
 [appearance.blur]
 enabled = true
@@ -38,7 +72,8 @@ radius = 5
 noise = 0.02
 brightness = 0.9
 contrast = 0.9
-saturation = 1.1
+# 对齐 niri rule.kdl blur saturation 1.5
+saturation = 1.5
 
 [appearance.shadow]
 enabled = true
@@ -54,81 +89,351 @@ numlock_toggle = true
 
 [input.touchpad]
 tap = true
+natural_scroll = true
 disable_while_typing = true
+
+# niri: accel-speed 0.25
+[input.mouse]
+sensitivity = 0.25
+
+# niri: focus-follows-mouse max-scroll-amount="0%"
+[input.focus]
+follows_mouse = "sloppy"
+follows_mouse_max_scroll = 0.0
 
 [input.cursor]
 size = 24
+theme = "BreezeX-RosePine-Linux"
 
 [keybinds]
-"Mod" = "spawn:noctalia msg panel-toggle launcher"
-"Mod+Return" = "spawn:kitty"
-"Mod+Q" = "window-close"
-"Mod+Escape" = "session-quit"
-"Mod+F1" = "window-focus-next"
+# ===== 应用启动（对齐 niri keys.kdl）=====
+"Mod+A" = "spawn noctalia msg panel-toggle launcher"
+"Mod+Return" = "spawn kitty"
+"Mod+E" = "spawn luciole"
+"Mod+Shift+E" = "spawn noctalia msg panel-toggle launcher /emo"
+"Mod+B" = "spawn zen"
+"Mod+C" = "spawn zed"
+"Mod+D" = "spawn vesktop"
+"Mod+Shift+V" = "spawn kitty --class clipse -e clipse"
+"Mod+V" = "spawn noctalia msg panel-toggle clipboard"
+"Mod+X" = "spawn noctalia msg panel-toggle session"
+"Mod+Shift+B" = "spawn noctalia msg bar-toggle"
+
+# ===== Alt+Tab 窗口切换器（noctalia 提供，hold 模式：按住 Alt 连点 Tab 循环，松开确认）=====
+"Alt+Tab" = { action = "spawn noctalia msg window-switcher hold", repeat = false }
+"Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold reverse", repeat = false }
+
+# ===== 窗口与列焦点（niri: HJKL + 方向键）=====
+"Mod+Left" = "window-focus-left"
+"Mod+Down" = "window-focus-or-workspace-down"
+"Mod+Up" = "window-focus-or-workspace-up"
+"Mod+Right" = "window-focus-right"
 "Mod+H" = "window-focus-left"
-"Mod+J" = "window-focus-down"
-"Mod+K" = "window-focus-up"
+# niri 中 Mod+J/K 是 focus-window-or-workspace-down/up
+"Mod+J" = "window-focus-or-workspace-down"
+"Mod+K" = "window-focus-or-workspace-up"
 "Mod+L" = "window-focus-right"
-"Mod+Shift+H" = "column-move-left"
-"Mod+Shift+J" = "window-move-down"
-"Mod+Shift+K" = "window-move-up"
-"Mod+Shift+L" = "column-move-right"
-"Mod+F" = "window-toggle-fullscreen"
-"Mod+T" = "window-toggle-floating"
-"Mod+P" = "window-toggle-pinned"
-"Mod+R" = "window-cycle-width"
-"Mod+O" = { action = "overview-toggle", repeat = false }
-"Mod+1" = "workspace-switch:1"
-"Mod+2" = "workspace-switch:2"
-"Mod+3" = "workspace-switch:3"
-"Mod+4" = "workspace-switch:4"
-"Mod+5" = "workspace-switch:5"
-"Mod+6" = "workspace-switch:6"
-"Mod+7" = "workspace-switch:7"
-"Mod+8" = "workspace-switch:8"
-"Mod+9" = "workspace-switch:9"
-"Mod+Shift+1" = "window-move-to-workspace:1"
-"Mod+Shift+2" = "window-move-to-workspace:2"
-"Mod+Shift+3" = "window-move-to-workspace:3"
-"Mod+Shift+4" = "window-move-to-workspace:4"
-"Mod+Shift+5" = "window-move-to-workspace:5"
-"Mod+Shift+6" = "window-move-to-workspace:6"
-"Mod+Shift+7" = "window-move-to-workspace:7"
-"Mod+Shift+8" = "window-move-to-workspace:8"
-"Mod+Shift+9" = "window-move-to-workspace:9"
-"Mod+Space" = "scratchpad-toggle"
+"Mod+F1" = "window-focus-next"
+
+# ===== 窗口与列移动（niri: Mod+Ctrl+方向/HJKL）=====
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+Right" = "column-move-right"
+"Mod+Ctrl+H" = "column-move-left"
+"Mod+Ctrl+L" = "column-move-right"
+"Mod+Ctrl+Down" = "window-move-or-workspace-down"
+"Mod+Ctrl+Up" = "window-move-or-workspace-up"
+"Mod+Ctrl+J" = "window-move-or-workspace-down"
+"Mod+Ctrl+K" = "window-move-or-workspace-up"
+
+# 列首尾（niri: Home/End）
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+
+# ===== 显示器焦点（niri: Mod+Shift+方向/HJKL）=====
+"Mod+Shift+Left" = "output-focus-left"
+"Mod+Shift+Down" = "output-focus-down"
+"Mod+Shift+Up" = "output-focus-up"
+"Mod+Shift+Right" = "output-focus-right"
+"Mod+Shift+H" = "output-focus-left"
+"Mod+Shift+J" = "output-focus-down"
+"Mod+Shift+K" = "output-focus-up"
+"Mod+Shift+L" = "output-focus-right"
+
+# ===== 工作区导航（niri: PageUp/PageDown）=====
+"Mod+Page_Down" = "workspace-next"
+"Mod+Page_Up" = "workspace-previous"
+"Mod+Ctrl+Page_Down" = "column-move-to-workspace-next"
+"Mod+Ctrl+Page_Up" = "column-move-to-workspace-previous"
+"Mod+Shift+Page_Down" = "workspace-move-down"
+"Mod+Shift+Page_Up" = "workspace-move-up"
+"Mod+Shift+U" = "workspace-move-down"
+"Mod+Shift+I" = "workspace-move-up"
+
+# 滚轮工作区/列导航（niri 同款，带冷却）
+"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
+"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }
+"Mod+Ctrl+WheelDown" = { action = "column-move-to-workspace-next", cooldown_ms = 150 }
+"Mod+Ctrl+WheelUp" = { action = "column-move-to-workspace-previous", cooldown_ms = 150 }
+"Mod+WheelRight" = "window-focus-right"
+"Mod+WheelLeft" = "window-focus-left"
+"Mod+Ctrl+WheelRight" = "column-move-right"
+"Mod+Ctrl+WheelLeft" = "column-move-left"
+"Mod+Shift+WheelDown" = "window-focus-right"
+"Mod+Shift+WheelUp" = "window-focus-left"
+"Mod+Ctrl+Shift+WheelDown" = "column-move-right"
+"Mod+Ctrl+Shift+WheelUp" = "column-move-left"
+
+# ===== 按编号切换工作区 =====
+"Mod+1" = "workspace-switch 1"
+"Mod+2" = "workspace-switch 2"
+"Mod+3" = "workspace-switch 3"
+"Mod+4" = "workspace-switch 4"
+"Mod+5" = "workspace-switch 5"
+"Mod+6" = "workspace-switch 6"
+"Mod+7" = "workspace-switch 7"
+"Mod+8" = "workspace-switch 8"
+"Mod+9" = "workspace-switch 9"
+# niri 移动的是整列，而不是单个窗口
+"Mod+Shift+1" = "column-move-to-workspace 1"
+"Mod+Shift+2" = "column-move-to-workspace 2"
+"Mod+Shift+3" = "column-move-to-workspace 3"
+"Mod+Shift+4" = "column-move-to-workspace 4"
+"Mod+Shift+5" = "column-move-to-workspace 5"
+"Mod+Shift+6" = "column-move-to-workspace 6"
+"Mod+Shift+7" = "column-move-to-workspace 7"
+"Mod+Shift+8" = "column-move-to-workspace 8"
+"Mod+Shift+9" = "column-move-to-workspace 9"
+
+# ===== 列内合并/拆分（niri 同款）=====
+"Mod+comma" = "window-consume-from-right"
+"Mod+period" = "window-consume-or-expel-right"
+"Mod+bracketleft" = "window-consume-or-expel-left"
+"Mod+bracketright" = "window-consume-or-expel-right"
+
+# ===== 尺寸调整（niri 同款）=====
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-secondary-extent"
+"Mod+minus" = "window-modify-primary-extent -0.1"
+"Mod+equal" = "window-modify-primary-extent +0.1"
+"Mod+Shift+minus" = "window-modify-secondary-extent -0.1"
+"Mod+Shift+equal" = "window-modify-secondary-extent +0.1"
+"Mod+Shift+C" = "column-center"
+
+# ===== 窗口状态 =====
+"Mod+Q" = "window-close"
+"Mod+Shift+Q" = { action = "window-kill", repeat = false }
+# niri: Mod+F maximize-column，Mod+Shift+F fullscreen-window
+"Mod+F" = "window-toggle-maximize"
+"Mod+Shift+F" = "window-toggle-fullscreen"
+"Mod+Space" = "window-toggle-floating"
+# niri 未绑定 pin，但保留 umbriel 风格绑定（Mod+P 被播放控制占用，改用 Ctrl+P）
+"Mod+Ctrl+P" = "window-toggle-pinned"
+"Mod+W" = "column-toggle-tabbed"
+"Mod+G" = { action = "column-toggle-tabbed", repeat = false }
+"Mod+Tab" = { action = "overview-toggle", repeat = false }
+
+# ===== 媒体/系统控制 =====
+"Mod+P" = "spawn playerctl play-pause"
+"Mod+MouseBack" = "spawn playerctl next"
+"Mod+MouseForward" = "spawn playerctl previous"
+# "Mod+Shift+P" = "dpms-off"
+
+# 音量/亮度走 noctalia IPC，OSD 正常显示
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+
+# 截图 grabit（noctalia 内置截图对 xwayland 窗口有盲区）
+# Print 区域截图，Ctrl+Print 全屏，Alt+Print 活动窗口，Shift+Print 录屏开关
+"Print" = "spawn grabit"
+"Ctrl+Print" = "spawn grabit -F"
+"Alt+Print" = "spawn grabit -w"
+"Shift+Print" = "spawn grabit --record"
+
+# ===== 会话 =====
+"Mod+Escape" = "session-quit"
+"Mod+Delete" = "session-quit"
+
+# 循环切换当前工作区布局：scrolling → dwindle → master → stacking
+"Mod+Y" = { action = "workspace-set-layout toggle", repeat = false }
+
+# 快捷键透传逃生键（游戏/远程桌面）
+"Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+
+# ===== 暂存区（scratchpad，niri 无对应，保留 umbriel 默认）=====
 "Mod+Shift+Space" = "window-move-to-scratchpad"
-"Mod+Ctrl+Space" = "window-restore-from-scratchpad"
+"Mod+Ctrl+Space" = "scratchpad-toggle"
 
 [layout]
 mode = "scrolling"
-gap = 8
-width_presets = [0.333, 0.5, 0.667]
+# niri gaps 14
+gap = 14
+extent_presets = [0.333, 0.5, 0.667]
 
 [layout.scrolling]
-default_width_fraction = 0.5
+# 修正键名：default_extent_fraction（原先写的 default_width_fraction 是无效键）
+default_extent_fraction = 0.5
 center_underfull_strip = true
+# niri: center-focused-column "on-overflow"
 center_focused = "on_overflow"
 
+# ===== 窗口规则 =====
+
+# niri 全局窗口规则：圆角 + 95% 不透明 + 背景模糊
 [[window_rule]]
 blur = true
 blur_optimized = false
+opacity = 0.95
+default_maximize = true
+default_scrolling_extent = 1.0
 
+[[window_rule]]
+match.is_dialog = true
+default_floating = true
+default_maximize_to_edges = false
+
+[[window_rule]]
+match.app_id = "^polkit[\\w-]*$"
+default_floating = true
+default_maximize_to_edges = false
+
+# 游戏：强制无特效、最高性能
+[[window_rule]]
+match.app_id = "^steam_app_.*$"
+opacity = 1.0
+blur = false
+
+[[window_rule]]
+match.app_id = "^gamescope$"
+opacity = 1.0
+blur = false
+
+[[window_rule]]
+# umbriel 的正则引擎不支持 (?i) 内联忽略大小写，用字符类展开
+match.title = "[Gg]enshin [Ii]mpact|[Zz]enless [Zz]one [Zz]ero|[Vv]ictoria 3|Minecraft|Endfield"
+opacity = 1.0
+blur = false
+
+# 通用小工具浮动打开
+[[window_rule]]
+match.app_id = "^org\\.gnome\\.Calculator$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^gnome-calculator$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^galculator$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^blueman-manager$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^org\\.gnome\\.Nautilus$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^xdg-desktop-portal$"
+default_floating = true
+
+# musicfox 终端播放器
+[[window_rule]]
+match.app_id = "^musicfox$"
+default_floating = true
+default_floating_size_px = { width = 1200, height = 700 }
+
+# clipse 剪贴板 TUI
+[[window_rule]]
+match.app_id = "^clipse$"
+default_floating = true
+default_floating_size_px = { width = 1100, height = 600 }
+
+# elio 文件选择器
+[[window_rule]]
+match.app_id = "^io\\.github\\.elio_fm\\.elio\\.filechooser$"
+default_floating = true
+default_floating_size = { width = 0.6, height = 0.7 }
+
+[[window_rule]]
+match.title = "^elio File Chooser$"
+default_floating = true
+default_floating_size = { width = 0.6, height = 0.7 }
+
+# waylyrics：浮动 + 置顶，放置在左下角
+[[window_rule]]
+match.app_id = "^io\\.github\\.waylyrics\\.Waylyrics$"
+default_floating = true
+default_pinned = true
+default_position = { x = 32, y = 32, anchor = "bottom_left" }
+
+# nwg-clipman
+[[window_rule]]
+match.app_id = "^nwg-clipman$"
+default_floating = true
+default_floating_size_px = { width = 1200, height = 700 }
+default_position = { x = 32, y = 32, anchor = "bottom_left" }
+
+# legcord 最大化打开
+[[window_rule]]
+match.app_id = "^legcord$"
+default_maximize = true
+
+# nemo / zed 最大化打开
+[[window_rule]]
+match.app_id = "^nemo$"
+default_maximize = true
+
+[[window_rule]]
+match.app_id = "^dev\\.zed\\.Zed$"
+default_maximize = true
+
+# thunar 重命名对话框浮动
+[[window_rule]]
+match.app_id = "^thunar$"
+match.title = "^重命名 .*"
+default_floating = true
+
+# Krita 滤镜对话框浮动
+[[window_rule]]
+match.app_id = "^org\\.kde\\.krita$"
+match.title = "^滤镜：.*调整"
+default_floating = true
+
+# fcitx5 表情选择器：浮动且不抢焦点
+[[window_rule]]
+match.title = "^im-emoji-picker$"
+default_floating = true
+default_focused = false
+shadow = false
+
+# noctalia 面板本体
 [[window_rule]]
 match.app_id = "^dev.noctalia.Noctalia$"
 default_floating = true
-default_size = [1020, 900]
+default_floating_size_px = { width = 1020, height = 900 }
 
 [[window_rule]]
 match.app_id = "^dev.noctalia.UmbrielSharePicker$"
 default_floating = true
-default_size = [800, 600]
+default_floating_size_px = { width = 800, height = 600 }
 
+# 画中画小窗：浮动在右下角
 [[window_rule]]
 match.title = "^(Picture-in-Picture|Picture in picture)$"
 default_floating = true
 default_position = { x = 20, y = 20, anchor = "bottom_right" }
 
+# ===== 层规则 =====
 [[layer_rule]]
 match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"
 blur = true
@@ -141,10 +446,10 @@ enabled = true
 duration_ms = 250
 curve = "easeout"
 
+# flameshot 等全屏覆盖层窗口在 popin 缩放下非常突兀，统一用淡入
 [animation.windows_in]
-style = "popin"
+style = "fade"
 duration_ms = 150
-scale = 0.85
 
 [animation.windows_out]
 style = "fade"
@@ -152,6 +457,8 @@ duration_ms = 150
 
 [overview]
 zoom = 0.5
+background_blur = false
+workspace_wallpaper = false
 
 [hot_corners.top_left]
 enabled = true

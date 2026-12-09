@@ -3,7 +3,6 @@
   lib,
   pkgs,
   inputs,
-  snowveil,
   ...
 }:
 with lib;
@@ -25,8 +24,7 @@ in
       pkgs.nirius
     ];
 
-    sops.secrets."sleepy-token" = snowveil.sops.secret { source = "common"; };
-
+    # sleepy-token 密钥统一在 modules/desktop/sleepy/home.nix 声明
     sops.templates."piri.toml" = {
       mode = "0400";
       content = ''

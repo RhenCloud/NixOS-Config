@@ -65,3 +65,13 @@ If a dedicated Pi tool can perform an operation, ALWAYS prefer that
 tool over Bash.
 
 These rules are mandatory.
+
+## Tool Call Constraints
+
+- Avoid oversized edit tool calls.
+- Split large file modifications into smaller, independent edits.
+- Prefer targeted edits over full-file replacements.
+- For large file rewrites, use the write tool.
+- For repetitive modifications, prefer shell scripts or Python.
+- Keep individual tool call arguments reasonably small.
+- Never retry a truncated tool call with the same arguments.

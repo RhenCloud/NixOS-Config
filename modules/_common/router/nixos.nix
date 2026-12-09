@@ -19,7 +19,7 @@ in
     };
 
     sops.templates."frpc.toml".content = ''
-      serverAddr = "207.57.127.54"
+      serverAddr = "85.189.59.172"
       serverPort = 7000
       auth.method = "token"
       auth.token = "${config.sops.placeholder."frp-auth-token"}"

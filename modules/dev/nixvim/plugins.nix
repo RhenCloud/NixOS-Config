@@ -14,6 +14,38 @@ mkIf cfg.enable {
 
     colorschemes.dracula-nvim.enable = true;
 
+    # render-markdown 的标题背景默认 chain 到 Diff* / Visual / CursorColumn 上，
+    # 而它们在 Dracula 里都是绿色的 DiffAdd、红色的 DiffDelete 这类「diff 高亮」：
+    # 结果标题变成一整行亮眼的红 / 绿 / 橙块。这里用 Dracula 原色 + bg 按 15%
+    # 混色预先算出低饱和 tint（背景必须深，不能抢正文）。覆写必须在 ColorScheme
+    # 后再指一次（dracula 会清掉 default=false 的组），用 autocmd 打补丁。
+    extraConfigLuaPre = ''
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        pattern = "dracula",
+        callback = function()
+          -- 级位 × Dracula 语义色 → 15% 与 #282A36 混合后的背景
+          local heading = {
+            { fg = "#BD93F9", bg = "#3E3A53" }, -- H1 紫
+            { fg = "#8BE9FD", bg = "#374754" }, -- H2 青
+            { fg = "#50FA7B", bg = "#2E4940" }, -- H3 绿
+            { fg = "#FFB86C", bg = "#483F3E" }, -- H4 橙
+            { fg = "#FF79C6", bg = "#48364C" }, -- H5 粉
+            { fg = "#6272A4", bg = "#313547" }, -- H6 灰蓝
+          }
+          for i, c in ipairs(heading) do
+            vim.api.nvim_set_hl(0, "RenderMarkdownH" .. i, { fg = c.fg, bold = true })
+            vim.api.nvim_set_hl(0, "RenderMarkdownH" .. i .. "Bg", { fg = c.fg, bg = c.bg })
+            -- treesitter 的 markdown heading 也一起走 Dracula 层级色
+            vim.api.nvim_set_hl(0, "@markup.heading." .. i .. ".markdown", { fg = c.fg, bold = true })
+          end
+          -- 代码块背景：微亮于背景色，不是 diff 色
+          vim.api.nvim_set_hl(0, "RenderMarkdownCode", { bg = "#343641" })
+          vim.api.nvim_set_hl(0, "RenderMarkdownCodeBorder", { bg = "#343641" })
+          vim.api.nvim_set_hl(0, "RenderMarkdownCodeInline", { bg = "#44475A" })
+        end,
+      })
+    '';
+
     # 字节码编译配置与插件，启动提速
     performance.byteCompileLua = {
       enable = true;
@@ -113,6 +145,335 @@ mkIf cfg.enable {
         current_line_blame_opts = {
           delay = 500;
           virtual_text_pos = "eol";
+        };
+      };
+    };
+
+    # bufferline.nvim：顶部的文件页签行（替代原生极简 tabline）
+    # Dracula 调的主题：非选中页签压暗进 selection，选中项是背景色 + 紫色下划线，
+    # 修改点绿色、诊断走官方语义色。neo-tree 的 offset 不加 —— 让页签跨整个
+    # 顶部，跟 edgy 左侧栏互不干扰，与 VSCode 布局一致。
+    plugins.bufferline = {
+      enable = true;
+      settings = {
+        options = {
+          mode = "buffers";
+          themable = true;
+          numbers = "none";
+          close_command = "bdelete! %d";
+          right_mouse_command = "bdelete! %d";
+          middle_mouse_command = "bdelete! %d";
+          indicator = {
+            icon = "▎";
+            style = "icon";
+          };
+          buffer_close_icon = "󰅖";
+          modified_icon = "●";
+          close_icon = "";
+          left_trunc_marker = "";
+          right_trunc_marker = "";
+          max_name_length = 24;
+          max_prefix_length = 15;
+          truncate_names = true;
+          tab_size = 18;
+          diagnostics = "nvim_lsp";
+          diagnostics_indicator = ''
+            function(count, level, diagnostics_dict, context)
+              local s = " "
+              for e, n in pairs(diagnostics_dict) do
+                local sym = e == "error" and " "
+                  or (e == "warning" and " " or " ")
+                s = s .. n .. sym
+              end
+              return s
+            end
+          '';
+          custom_filter = ''
+            function(buf_number)
+              -- 不显示 neo-tree / trouble / qf / nofile 等无关页签
+              local ft = vim.bo[buf_number].filetype
+              local bt = vim.bo[buf_number].buftype
+              if bt ~= "" then return false end
+              if ft == "neo-tree" or ft == "trouble" or ft == "qf" or ft == "snacks_dashboard" then return false end
+              return true
+            end
+          '';
+          separator_style = "thin";
+          enforce_regular_tabs = false;
+          always_show_bufferline = true;
+          hover = {
+            enabled = true;
+            delay = 150;
+            reveal = [ "close" ];
+          };
+          sort_by = "insert_after_current";
+          show_close_icon = false;
+          show_tab_indicators = true;
+          persist_buffer_sort = true;
+          move_wraps_at_ends = false;
+        };
+        highlights = {
+          fill = {
+            bg = "#191A21";
+          };
+          background = {
+            fg = "#6272A4";
+            bg = "#21222C";
+          };
+          tab = {
+            fg = "#6272A4";
+            bg = "#21222C";
+          };
+          tab_selected = {
+            fg = "#F8F8F2";
+            bg = "#282A36";
+            bold = true;
+          };
+          tab_separator = {
+            fg = "#191A21";
+            bg = "#21222C";
+          };
+          tab_separator_selected = {
+            fg = "#191A21";
+            bg = "#282A36";
+          };
+          tab_close = {
+            fg = "#FF5555";
+            bg = "#191A21";
+          };
+          close_button = {
+            fg = "#6272A4";
+            bg = "#21222C";
+          };
+          close_button_visible = {
+            fg = "#F8F8F2";
+            bg = "#44475A";
+          };
+          close_button_selected = {
+            fg = "#FF5555";
+            bg = "#282A36";
+          };
+          buffer_visible = {
+            fg = "#ABB2BF";
+            bg = "#44475A";
+          };
+          buffer_selected = {
+            fg = "#F8F8F2";
+            bg = "#282A36";
+            bold = true;
+            sp = "#BD93F9";
+            underline = true;
+          };
+          numbers = {
+            fg = "#6272A4";
+            bg = "#21222C";
+          };
+          numbers_visible = {
+            fg = "#6272A4";
+            bg = "#44475A";
+          };
+          numbers_selected = {
+            fg = "#F8F8F2";
+            bg = "#282A36";
+            bold = true;
+          };
+          diagnostic = {
+            fg = "#4B5263";
+            bg = "#21222C";
+          };
+          diagnostic_visible = {
+            fg = "#4B5263";
+            bg = "#44475A";
+          };
+          diagnostic_selected = {
+            fg = "#4B5263";
+            bg = "#282A36";
+          };
+          hint = {
+            fg = "#8BE9FD";
+            bg = "#21222C";
+            sp = "#8BE9FD";
+          };
+          hint_visible = {
+            fg = "#8BE9FD";
+            bg = "#44475A";
+          };
+          hint_selected = {
+            fg = "#8BE9FD";
+            bg = "#282A36";
+            bold = true;
+            sp = "#8BE9FD";
+          };
+          hint_diagnostic = {
+            fg = "#8BE9FD";
+            bg = "#21222C";
+          };
+          hint_diagnostic_visible = {
+            fg = "#8BE9FD";
+            bg = "#44475A";
+          };
+          hint_diagnostic_selected = {
+            fg = "#8BE9FD";
+            bg = "#282A36";
+            bold = true;
+            sp = "#8BE9FD";
+          };
+          info = {
+            fg = "#50FA7B";
+            bg = "#21222C";
+            sp = "#50FA7B";
+          };
+          info_visible = {
+            fg = "#50FA7B";
+            bg = "#44475A";
+          };
+          info_selected = {
+            fg = "#50FA7B";
+            bg = "#282A36";
+            bold = true;
+            sp = "#50FA7B";
+          };
+          info_diagnostic = {
+            fg = "#50FA7B";
+            bg = "#21222C";
+          };
+          info_diagnostic_visible = {
+            fg = "#50FA7B";
+            bg = "#44475A";
+          };
+          info_diagnostic_selected = {
+            fg = "#50FA7B";
+            bg = "#282A36";
+            bold = true;
+            sp = "#50FA7B";
+          };
+          warning = {
+            fg = "#FFB86C";
+            bg = "#21222C";
+            sp = "#FFB86C";
+          };
+          warning_visible = {
+            fg = "#FFB86C";
+            bg = "#44475A";
+          };
+          warning_selected = {
+            fg = "#FFB86C";
+            bg = "#282A36";
+            bold = true;
+            sp = "#FFB86C";
+          };
+          warning_diagnostic = {
+            fg = "#FFB86C";
+            bg = "#21222C";
+          };
+          warning_diagnostic_visible = {
+            fg = "#FFB86C";
+            bg = "#44475A";
+          };
+          warning_diagnostic_selected = {
+            fg = "#FFB86C";
+            bg = "#282A36";
+            bold = true;
+            sp = "#FFB86C";
+          };
+          error = {
+            fg = "#FF5555";
+            bg = "#21222C";
+            sp = "#FF5555";
+          };
+          error_visible = {
+            fg = "#FF5555";
+            bg = "#44475A";
+          };
+          error_selected = {
+            fg = "#FF5555";
+            bg = "#282A36";
+            bold = true;
+            sp = "#FF5555";
+          };
+          error_diagnostic = {
+            fg = "#FF5555";
+            bg = "#21222C";
+          };
+          error_diagnostic_visible = {
+            fg = "#FF5555";
+            bg = "#44475A";
+          };
+          error_diagnostic_selected = {
+            fg = "#FF5555";
+            bg = "#282A36";
+            bold = true;
+            sp = "#FF5555";
+          };
+          modified = {
+            fg = "#50FA7B";
+            bg = "#21222C";
+          };
+          modified_visible = {
+            fg = "#50FA7B";
+            bg = "#44475A";
+          };
+          modified_selected = {
+            fg = "#50FA7B";
+            bg = "#282A36";
+          };
+          duplicate = {
+            fg = "#6272A4";
+            bg = "#21222C";
+            italic = true;
+          };
+          duplicate_visible = {
+            fg = "#ABB2BF";
+            bg = "#44475A";
+            italic = true;
+          };
+          duplicate_selected = {
+            fg = "#6272A4";
+            bg = "#282A36";
+            italic = true;
+          };
+          separator = {
+            fg = "#191A21";
+            bg = "#21222C";
+          };
+          separator_visible = {
+            fg = "#191A21";
+            bg = "#44475A";
+          };
+          separator_selected = {
+            fg = "#191A21";
+            bg = "#282A36";
+          };
+          indicator_selected = {
+            fg = "#BD93F9";
+            bg = "#282A36";
+          };
+          pick = {
+            fg = "#FF5555";
+            bg = "#21222C";
+            bold = true;
+            italic = true;
+          };
+          pick_visible = {
+            fg = "#FF5555";
+            bg = "#44475A";
+            bold = true;
+            italic = true;
+          };
+          pick_selected = {
+            fg = "#FF5555";
+            bg = "#282A36";
+            bold = true;
+            italic = true;
+          };
+          offset_separator = {
+            fg = "#3B4048";
+            bg = "#282A36";
+          };
+          trunc_marker = {
+            fg = "#6272A4";
+            bg = "#191A21";
+          };
         };
       };
     };
@@ -370,7 +731,7 @@ mkIf cfg.enable {
             update_n_lines = "gsn";
           };
         };
-        tabline = { };
+        # 顶部页签行由 bufferline.nvim 提供，不再使用 mini.tabline
       };
     };
 
@@ -385,55 +746,19 @@ mkIf cfg.enable {
     plugins.nvim-autopairs.enable = true;
 
     # Markdown 编辑器内渲染（conceal 型预览：看到的即排版，光标行仍是源码）
+    # 风格几乎全用上默认 —— 上游的 heading 背景/图标层级、表格圆角边框、
+    # 代码块语言图标已经是成套设计的。曾经自定义过 heading.position/width/border
+    # 和 bullet/code 的 padding，结果是几类装饰互相抢排版反而很难看，已移除。
     plugins.render-markdown = {
       enable = true;
       settings = {
         debounce = 100;
         heading = {
+          # sign 列留给 statuscolumn / gitsigns，标题图标仍渲染在正文中
           sign = false;
-          width = "full";
-          position = "inline";
-          border = true;
-          border_virtual = true;
-          icons = [
-            "󰲡 "
-            "󰲣 "
-            "󰲥 "
-            "󰲧 "
-            "󰲩 "
-            "󰲫 "
-          ];
         };
-        bullet = {
-          icons = [
-            "● "
-            "○ "
-            "◆ "
-          ];
-          right_pad = 1;
-        };
-        checkbox = {
-          right_pad = 1;
-          unchecked.icon = "󰄱 ";
-          checked.icon = "󰱒 ";
-        };
-        code = {
-          sign = false;
-          width = "full";
-          right_pad = 1;
-          border = "thin";
-          language_pad = 1;
-        };
-        dash = {
-          width = "full";
-          icon = "─";
-        };
-        pipe_table = {
-          preset = "round";
-          cell = "padded";
-          padding = 1;
-        };
-        quote.icon = "▋";
+        # indent 默认 off。它会把整份文档按标题层级向右缩进，
+        # 看起来像 org-mode。中文长文里观感与列表缩进冲突，保持关闭。
         sign.enabled = false;
       };
     };

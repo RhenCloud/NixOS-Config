@@ -1,0 +1,35 @@
+schema_version = 1
+
+[browser]
+view_mode = "list"
+show_hidden = false
+show_preview = true
+preview_width = 320
+activation_mode = "double_click"
+typing_mode = "search"
+drop_action = "menu"
+browse_archives = true
+switch_to_new_tab = true
+confirm_permanent_deletion = true
+confirm_drive_removal = true
+restore_last_window = false
+single_window = false
+compact_menus = true
+context_menu_icons = true
+show_close_buttons = true
+show_folder_in_title = true
+background_opacity = 1.0
+corner_radius_scale = 1.0
+sort_by = "name"
+group_by = "none"
+directories_first = true
+hidden_last = false
+
+# 跟随 Noctalia 调色板（dark）
+color_scheme = "auto"
+date_format = "iso"
+time_format = "24h"
+density = "compact"
+
+# 终端命令（配合 foot）
+terminal_command = "foot"

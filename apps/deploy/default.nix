@@ -9,7 +9,9 @@ let
   defaultNode = "yc-hk-1";
   script = writeShellScriptBin "deploy" ''
     node="''${1:-${defaultNode}}"
-    exec ${deployRs}/bin/deploy ".#''${node}" --auto-rollback true
+    [ $# -gt 0 ] && shift
+    # 剩余参数透传给 deploy-rs（如 --skip-checks）
+    exec ${deployRs}/bin/deploy ".#''${node}" --auto-rollback true "$@"
   '';
 in
 {

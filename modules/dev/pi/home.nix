@@ -40,6 +40,7 @@ in
       "chibang-codex-api-key" = snowveil.sops.secret { source = "common"; };
       "chibang-claude-api-key" = snowveil.sops.secret { source = "common"; };
       "chibang-cn-api-key" = snowveil.sops.secret { source = "common"; };
+      "cb-cpa-api-key" = snowveil.sops.secret { source = "common"; };
       "github-token" = snowveil.sops.secret { source = "common"; };
       "idcjk-api-key" = snowveil.sops.secret { source = "common"; };
     };

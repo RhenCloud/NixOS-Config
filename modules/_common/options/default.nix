@@ -41,7 +41,7 @@ in
 
     stateVersion = mkOption {
       type = types.str;
-      default = "26.11";
+      default = "27.05";
     };
 
     editor = mkOption {

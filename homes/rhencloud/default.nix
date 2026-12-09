@@ -2,7 +2,7 @@
 # 此配置生成 homeConfigurations.rhencloud，被所有关联的 per-host 配置继承
 { config, lib, ... }:
 {
-  home.stateVersion = lib.mkDefault "26.11";
+  home.stateVersion = lib.mkDefault "27.05";
   programs.home-manager.enable = true;
   programs.man.enable = false;
 

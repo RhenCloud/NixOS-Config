@@ -35,10 +35,10 @@ in
 
         config =
           let
-            # elio 作为 FileChooser 优先后端，gtk 兜底；
-            # elio portal 元数据未安装的主机会自动 fallthrough，无副作用。
+            # luciole 作为 FileChooser 优先后端，gtk 兜底；
+            # luciole portal 元数据未安装的主机会自动 fallthrough，无副作用。
             fileChooser = [
-              "elio"
+              "luciole"
               "gtk"
             ];
           in
@@ -62,6 +62,16 @@ in
             };
             mango = {
               "org.freedesktop.impl.portal.FileChooser" = fileChooser;
+            };
+            umbriel = {
+              default = [
+                "umbriel"
+                "gtk"
+              ];
+              "org.freedesktop.impl.portal.FileChooser" = fileChooser;
+              "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+              "org.freedesktop.impl.portal.ScreenCast" = [ "umbriel" ];
+              "org.freedesktop.impl.portal.Screenshot" = [ "umbriel" ];
             };
             common = {
               "org.freedesktop.impl.portal.FileChooser" = fileChooser;

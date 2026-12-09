@@ -218,7 +218,8 @@ in
     baota-probe.enable = false;
     nextbridge.enable = true;
     frp.enable = true;
-    easytier.enable = true;
+    # 2026-12-08 停用：easytier-cn 启动即崩溃导致 deploy 激活失败回滚
+    easytier.enable = false;
     vaultwarden.enable = true;
     sleepy.enable = true;
     mailer.enable = true;

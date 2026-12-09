@@ -32,7 +32,7 @@ in
 
     frpServerAddr = mkOption {
       type = types.str;
-      default = "207.57.127.54";
+      default = "85.189.59.172";
       description = "frp 服务端地址（yc-hk-1 公网 IP）";
     };
 

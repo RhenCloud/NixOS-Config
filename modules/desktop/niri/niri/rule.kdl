@@ -144,6 +144,12 @@ window-rule {
     open-floating true
 }
 
+// Krita 的滤镜对话框（标题形如 "滤镜：HSV/HSL 调整 — Krita"）以浮动窗口打开
+window-rule {
+    match app-id=r"^org\.kde\.krita$" title=r"^滤镜：.*调整"
+    open-floating true
+}
+
 window-rule {
     match app-id="nemo"
     open-maximized true
