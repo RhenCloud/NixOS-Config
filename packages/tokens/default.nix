@@ -6,7 +6,7 @@
   glibc,
 }:
 let
-  version = "27.4.1";
+  version = "27.4.4";
 in
 stdenv.mkDerivation {
   pname = "tokens";
@@ -14,7 +14,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/missuo/tokens/releases/download/v${version}/tokens-v${version}-x86_64-unknown-linux-gnu.tar.gz";
-    hash = "sha256-m/erJIVTuvopCeQDIV4szvYM1b5HAvZ9mMWYzHA7GfQ=";
+    hash = "sha256-13Op42MaqVf/6Yiv+cvlqqqar4IybJP44pJe7xPnSrM=";
   };
 
   nativeBuildInputs = [ autoPatchelfHook ];
